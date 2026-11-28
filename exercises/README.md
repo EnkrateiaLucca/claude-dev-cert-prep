@@ -2,7 +2,7 @@
 
 The exam guide asks every candidate to "build and operate at least one Claude application that exercises the API, integrates one or more tools, applies basic prompt and context engineering, and includes simple security and evaluation practices." These four exercises cover that build in small steps. Each one starts from an official Anthropic notebook or repo, so you write the exam-relevant part yourself and skip the boilerplate.
 
-You need an API key from [platform.claude.com](https://platform.claude.com) and the SDK (`pip install anthropic` or `npm install @anthropic-ai/sdk`). Use a current model ID such as `claude-sonnet-5-5`. Some older notebooks still use forced `tool_choice`, assistant prefill, or `budget_tokens`; current models return a 400 for all three.
+You need an API key from [platform.claude.com](https://platform.claude.com) and the SDK (`pip install anthropic` or `npm install @anthropic-ai/sdk`). Use a current model ID such as `claude-sonnet-5-5`. Some older notebooks still use forced `tool_choice`, assistant prefill, or `budget_tokens`. Current models return a 400 for prefill and `budget_tokens`; forced `tool_choice` returns a 400 on Opus 5.5, Sonnet 5.5 and Fable (Haiku 5.5 still accepts it).
 
 ## 01 · Stop reasons and streaming (D2 API Mechanics)
 
