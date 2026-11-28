@@ -1,6 +1,6 @@
 """
-claude_api_basics.py — a guided tour of the Claude Messages API
-=================================================================
+claude_api_basics_script_course.py — a guided tour of the Claude Messages API
+=============================================================================
 
 Sources (fetched 2026-10-27):
   - https://platform.claude.com/docs/en/intro
@@ -10,12 +10,16 @@ Sources (fetched 2026-10-27):
   - https://platform.claude.com/docs/en/build-with-claude/thinking
   - https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons
   - https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+Rechecked 2026-11-26:
+  - https://platform.claude.com/docs/en/api/migration-2026-10-21
+  - https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools
+  - https://platform.claude.com/docs/en/about-claude/pricing
 
 Setup:
     pip install anthropic
     export ANTHROPIC_API_KEY="sk-ant-..."
-    python claude_api_basics.py            # runs every lesson
-    python claude_api_basics.py 4          # runs only lesson 4
+    python claude_api_basics_script_course.py      # runs every lesson
+    python claude_api_basics_script_course.py 4    # runs only lesson 4
 
 THE MENTAL MODEL (read this first)
 ----------------------------------
@@ -44,8 +48,9 @@ import sys
 import anthropic
 
 # The SDK reads ANTHROPIC_API_KEY from the environment. Under the hood every
-# client.messages.create(...) call is a POST to /v1/messages with your
-# x-api-key and an anthropic-version header; the SDK just builds the JSON.
+# client.messages.create(...) call is a POST to /v1/messages with your key in
+# an Authorization: Bearer header (current SDK majors; older SDKs used
+# x-api-key) plus an anthropic-version header; the SDK just builds the JSON.
 client = anthropic.Anthropic()
 
 # The intro page recommends starting with Claude Opus 5.5 for most workloads.
@@ -231,8 +236,9 @@ def lesson_4_tools():
       {"type": "auto"}  -> Claude decides (default)
       {"type": "none"}  -> Claude may not call tools
       {"type": "any"} / {"type": "tool", "name": ...} -> force a call.
-      Per the thinking docs, Opus 5.5, Sonnet 5.5, Fable 5.1 and Mythos 5.1
-      REJECT forced tool use with a 400 error, so this lesson uses "auto".
+      Per the tool-use docs, Fable 5.2, Mythos 5.2, Opus 5.5, Sonnet 5.5,
+      Fable 5.1 and Mythos 5.1 REJECT forced tool use with a 400 error, so
+      this lesson uses "auto".
     """
     messages = [{"role": "user", "content": "Should I bring a jacket in Lisbon today?"}]
 
@@ -398,17 +404,19 @@ def lesson_7_caching():
     Default TTL is 5 minutes; {"type": "ephemeral", "ttl": "1h"} for 1 hour.
 
     Pricing multipliers (docs): 5-min cache write = 1.25x base input,
-    1-hour write = 2x, cache read = 0.1x.
+    1-hour write = 2x, cache read = 0.1x on most models; 0.05x on Opus 5.5
+    (this script's model) and Sonnet 5.5, 0.025x on Fable 5.2/5.1.
 
     WHAT TO WATCH in usage:
       call 1 -> cache_creation_input_tokens > 0  (written to cache)
       call 2 -> cache_read_input_tokens     > 0  (read from cache)
 
     Caching only activates above a per-model minimum prompt length; below it
-    the request runs uncached with NO error. I could not verify the exact
-    minimum for Opus 5.5 — check the "Minimum cacheable prompt length" table
-    on the prompt-caching page. The long system prompt below is padded to
-    try to clear it; if both calls show 0 cache tokens, make it longer.
+    the request runs uncached with NO error. Per the prompt-caching page,
+    the minimum for Opus 5.5 is 512 tokens (same for Sonnet 5.5, Haiku 5.5
+    and Fable 5.x; older models need 1,024-4,096). The long system prompt
+    below is padded well past it; if both calls show 0 cache tokens, make
+    it longer.
 
     Also from the docs: changing thinking config or top-level effort between
     calls invalidates the cache — keep those constant within a cached session.

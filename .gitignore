@@ -1,3 +1,7 @@
 .DS_Store
 __pycache__/
 .venv/
+
+# Course process artifacts (not student-facing content)
+Plans/
+walkthrough.md

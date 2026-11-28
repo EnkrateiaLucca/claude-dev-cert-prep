@@ -42,13 +42,13 @@
 
 ## Cost and models (D5)
 
-**Caching:** exact prefix, order `tools → system → messages` · `cache_control: {type: "ephemeral"}` · max 4 breakpoints · TTL 5 min (default) or 1 h · write 1.25× / 2×, read ~0.1× · model-dependent minimum length · verify with `cache_read_input_tokens` · timestamps or IDs in the prefix kill the hit rate.
+**Caching:** exact prefix, order `tools → system → messages` · `cache_control: {type: "ephemeral"}` · max 4 breakpoints · TTL 5 min (default) or 1 h · write 1.25× / 2×, read 0.1× (0.05× on Opus/Sonnet 5.5, 0.025× on Fable) · model-dependent minimum length · verify with `cache_read_input_tokens` · timestamps or IDs in the prefix kill the hit rate.
 
 **Cost levers, cheapest first:** cache → batch → trim input → effort → model tier → track cost per completed task.
 
 **Models:** start on Sonnet; move to Opus or Fable only when an eval shows a miss; move to Haiku only when an eval shows quality holds. Pin exact model IDs in production; rerun evals before you move.
 
-**Reasoning:** adaptive thinking + `effort` (low → max) per request. `budget_tokens` is deprecated (400 on newest models). Thinking bills as output. Sampling parameters are rejected on the newest models; temperature 0 never guaranteed identical output anyway.
+**Reasoning:** adaptive thinking + `effort` (low → max) per request. `budget_tokens` is deprecated (400 on newest models). Thinking bills as output. Sampling parameters were removed in API version 2026-10-21: any value returns a 400 on every model (current SDKs send this version); temperature 0 never guaranteed identical output anyway.
 
 ## Agents and tools (D1 + D8)
 

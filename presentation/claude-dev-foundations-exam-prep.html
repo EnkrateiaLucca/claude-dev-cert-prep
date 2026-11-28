@@ -11,6 +11,8 @@
     @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap');
 
     body { font-family: 'Inter', -apple-system, sans-serif; }
+    /* remark's print CSS forces a 4:3 page; size it to the 16:9 slide so PDF export doesn't crop */
+    @page { size: 1210px 681px !important; margin: 0 !important; }
 
     .remark-slide-content {
       background: #f5f0e6;
@@ -151,6 +153,7 @@
     }
     .takeaways li .body strong { display: block; font-size: 1em; }
     .takeaways li .body span { color: #555; font-size: 0.8em; display: block; margin-top: 0.1em; }
+    .takeaways.tight li { margin-bottom: 0.15em; }
 
     /* Verbatim objectives list */
     .objectives ul { padding-left: 1.1em; }
@@ -292,7 +295,7 @@ Eligibility: registration needs a Claude Partner Network organization email. Say
 
 Retakes: 14 days, then 30, then 90. Max 4 attempts in 12 months. Each attempt pays the fee. Higher partner tiers get 50% off.
 
-Cancellation: the guide says 24 hours; the FAQ and Policies pages say 48. Use 48.
+FAQ (Nov 2026): test center 48 h, OnVUE 1 h; missing the window forfeits the fee. The guide's 24 h is outdated.
 
 ---
 
@@ -318,7 +321,7 @@ Top four domains are 75.6% of the exam. Claude Code and Evals together are under
 
 ---
 
-# Three things the weights hide
+# Reading the domain weights
 
 .takeaways[
 <ol>
@@ -428,17 +431,19 @@ class: title, divider
 
 ---
 
+class: dense
+
 .eyebrow-label[D2 + D5 · the skills behind half the exam]
 
 # What the exam asks
 
-.objectives[
-- **2.3 Claude API Mechanics (6.8%)**: messages, tools, streaming, vision, thinking, caching, third-party vendors, batch vs realtime
-- **2.4 Software Engineering Foundations (7.4%)**: REST, JSON, async, version control, SDLC, code review, refactoring
-- **2.5 Claude Application Design (8.6%)**: instructions across interfaces, content boundaries, schema design, session hygiene, plugins
-- **2.6 Configuration Management (4.1%)**: CLAUDE.md, settings.json, model version pinning, prompt versioning
-- **5.1–5.4**: LLM fundamentals, SDK/REST/websockets, Opus vs Sonnet vs Haiku, token budgeting + caching
-]
+| Skill | Weight | Covers |
+|---|---|---|
+| **2.3** API Mechanics | 6.8% | Messages, tools, streaming, vision, thinking, caching, batch vs realtime, cloud vendors |
+| **2.4** Software Engineering | 7.4% | REST, JSON, async, version control, SDLC, code review |
+| **2.5** Application Design | 8.6% | Instructions per interface, content boundaries, schemas, sessions, plugins |
+| **2.6** Configuration | 4.1% | CLAUDE.md, settings.json, model and prompt versioning |
+| **5.1–5.4** Model fundamentals | 16.8% | LLM basics, SDKs and websockets, model tiers, tokens and caching |
 
 .source-line[Skill names and weights from the CCDV-F Exam Guide v1.0, Section 6]
 
@@ -524,7 +529,7 @@ class: answer
 |---|---|---|
 | A | Prompt as policy | The model was cut off; it can't finish what the cap stopped |
 | C | Swap the model | Same cap, same truncation |
-| D | Misses the constraint | Temperature doesn't change length (and newest models reject it) |
+| D | Misses the constraint | Temperature doesn't change length (and the current API rejects it) |
 
 *The trace already told you the cause. Read `stop_reason`.*
 
@@ -544,7 +549,11 @@ Structured outputs guarantee the schema, not completion. A max_tokens truncation
 
 *Is a user waiting? Then realtime. Is it bulk and can it wait? Then batch.*
 
+.source-line[Try it: [request-shapes-tokens.html](../request-shapes-tokens.html) in the course repo: same tokens, different bill per shape]
+
 ???
+Demo: click the link to open the calculator and switch between shapes; only Batches changes the price.
+
 Python has AsyncAnthropic; the TS client is already Promise-based.
 
 Batches: up to 100,000 requests or 256 MB per batch. Submit a list with custom_id per request, poll processing_status until "ended", stream results, key by custom_id, never by position. Result types: succeeded, errored, canceled, expired.
@@ -612,7 +621,7 @@ class: dense
 | Match | Exact **prefix**, in order `tools → system → messages` |
 | Marker | `cache_control: {type: "ephemeral"}` · max **4** breakpoints |
 | TTL | **5 min** default · `"ttl": "1h"` option · reads refresh the timer |
-| Price | Write **1.25×** (5 min) / **2×** (1 h) · read **~0.1×** base input |
+| Price | Write **1.25×** (5 min) / **2×** (1 h) · read **0.1×** base input (less on the newest models: 0.05× Opus/Sonnet 5.5) |
 | Minimum | Model-dependent prefix length; shorter silently won't cache |
 | Verify | `usage.cache_read_input_tokens` > 0 on repeat calls |
 
@@ -700,11 +709,11 @@ Skill 6.3 Output Handling: structured outputs, response validation, defensive pa
 </ul>
 </div>
 <div>
-<div class="col-head blue">BEDROCK · VERTEX · FOUNDRY</div>
+<div class="col-head blue">CLOUD PLATFORMS</div>
 <ul>
-<li>Same Messages API shape, <strong>platform client</strong> and platform auth (IAM, ADC)</li>
-<li>Different model IDs and pricing</li>
-<li>Newest betas may land on the Claude API first: check availability</li>
+<li><strong>Partner-operated</strong> (Bedrock, Google Cloud Vertex): platform client + IAM/ADC, own model IDs, pricing and retirement dates; features can lag</li>
+<li><strong>Anthropic-operated</strong> (Claude Platform on AWS, Google Cloud Anthropic-managed, Foundry): Claude API model IDs and lifecycle, billed through your cloud</li>
+<li>Check feature availability per platform</li>
 </ul>
 </div>
 ]
@@ -712,7 +721,9 @@ Skill 6.3 Output Handling: structured outputs, response validation, defensive pa
 ???
 Exam angle on third-party access: data residency, existing cloud commitments, IAM integration are reasons to use Bedrock or Vertex. The trap is assuming every beta or feature exists on every platform at the same time.
 
-Bedrock: AnthropicBedrockMantle, model IDs with an anthropic. prefix, region required. Vertex: project + region, no Anthropic API key, gcloud ADC.
+Partner-operated clients: Bedrock uses AnthropicBedrockMantle, model IDs with an anthropic. prefix, region required. Vertex uses project + region, no Anthropic API key, gcloud ADC. On these, newest betas may land on the Claude API first.
+
+Anthropic-operated platforms (Claude Platform on AWS, Claude Models on Google Cloud Anthropic-managed, Microsoft Foundry) run the Claude API itself: same model IDs and retirement schedule, with cloud IAM and billing.
 
 ---
 
@@ -732,7 +743,7 @@ class: dense
 ???
 2.5 is the biggest single skill (8.6%). Expect items where the same instruction behaves differently in Claude Code vs the API because of what each surface injects.
 
-"Breaking behavior changes across model releases" (5.3): e.g. sampling parameters, budget_tokens, prefill and forced tool_choice were removed on the newest models. A pinned ID plus an eval suite is how you migrate safely.
+"Breaking behavior changes across model releases" (5.3): e.g. API version 2026-10-21 rejects sampling parameters (temperature, top_p, top_k) on every model; budget_tokens and prefill return 400 on current models; forced tool_choice returns 400 on Opus 5.5, Sonnet 5.5 and Fable. A pinned ID plus an eval suite is how you migrate safely.
 
 ---
 
@@ -749,17 +760,17 @@ class: dense
 
 - **Adaptive thinking** + `effort` (low → max) per request · `budget_tokens` is deprecated (400 on newest models)
 - Thinking tokens bill as **output** · display is omitted by default; request a summary
-- **Fast mode**: same Opus, faster output, premium price
-- Sampling params (`temperature`, `top_p`) rejected on the newest models
+- **Fast mode**: same model (Opus 5.5, Fable 5.2), faster output, premium price
+- Sampling params (`temperature`, `top_p`): current API rejects any value (400, every model)
 
 ???
-From the official prep lesson: start with Sonnet, move up a tier only when an eval shows a miss, move down to Haiku only when an eval shows the drop is acceptable.
+From the official prep lesson: start with Sonnet, move up a tier only when an eval shows a miss, move down to Haiku only when an eval shows the drop is acceptable. Platform docs now say 'if unsure, start with Opus 5.5'. The exam follows the prep path's eval-driven rule; the reasoning is what's tested.
 
 Leave thinking low or off for classification, extraction, format conversion. Turn it up for multi-step reasoning and agent planning.
 
 Non-determinism: even temperature 0 never guaranteed identical outputs. Test properties, not exact text.
 
-Current lineup: Fable 5.1, Opus 5.5, Sonnet 5.5, Haiku 5.5. The exam tests reasoning, not version numbers.
+Current lineup: Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5. The exam tests reasoning, not version numbers.
 
 ---
 
@@ -904,7 +915,7 @@ Skill 1.1: decision criteria, manager/supervisor hierarchies, subagents. Subagen
 
 # The tool-use loop: Claude asks, your code runs
 
-```
+```python
 while True:
     resp = client.messages.create(model=MODEL, max_tokens=4096,
                                   tools=tools, messages=messages)
@@ -971,7 +982,7 @@ class: dense
 | `input_schema` | `required` only for truly required fields, or Claude invents values |
 | `strict: true` | Guarantees inputs match the schema |
 | Overlap | Exclusion conditions on **both** tools, or merge into one tool with a type parameter |
-| `tool_choice` | `auto` (default) · `none` · forced `any`/`tool` returns 400 on newest models |
+| `tool_choice` | `auto` (default) · `none` · forced `any`/`tool` returns 400 on Opus 5.5, Sonnet 5.5, Fable |
 | Parallel | Default on; `disable_parallel_tool_use` for one call per turn |
 
 ???
@@ -1364,12 +1375,24 @@ Guide rationale: isolate untrusted content from trusted instructions and enforce
 
 # Secrets, keys, and identity
 
-- Keys live in a **secret manager or env vars**, never in prompts, CLAUDE.md, repos, or client-side code
-- **Backend proxy** between browsers/mobile apps and the API
-- **Separate keys per environment** and workspace; least-privilege scopes
-- **Rotate** on exposure; monitor usage per key
-- MCP servers and tools hold **their own** credentials server-side; the model never sees them
-- Prefer **workload identity** over long-lived static keys where available
+.two-col[
+<div>
+<div class="col-head">WHERE KEYS LIVE</div>
+<ul>
+<li>In a <strong>secret manager or env vars</strong>; never in prompts, CLAUDE.md, repos, or client-side code</li>
+<li>Browser or mobile app? Use a <strong>backend proxy</strong>: the app calls your server, which holds the key and calls Claude</li>
+<li>MCP servers and tools hold <strong>their own</strong> credentials server-side; the model never sees them</li>
+</ul>
+</div>
+<div>
+<div class="col-head blue">HOW YOU MANAGE THEM</div>
+<ul>
+<li><strong>Separate keys per environment</strong> and workspace; least-privilege scopes</li>
+<li><strong>Rotate</strong> on exposure; monitor usage per key</li>
+<li>Prefer <strong>workload identity</strong> over long-lived static keys where available</li>
+</ul>
+</div>
+]
 
 ???
 Skill 7.4 (1.6%): secrets across dev and prod, identity validation, access approval and level verification, authorized access monitoring.
@@ -1543,7 +1566,7 @@ class: answer
 
 | # | Answer | Why |
 |---|---|---|
-| 1 | **False** | Sampling; never guaranteed. Newest models reject the param |
+| 1 | **False** | Sampling; never guaranteed. Current API rejects the param |
 | 2 | **False** | Your code runs client tools; only server tools run at Anthropic |
 | 3 | **True** | Definitions load up front; defer or allowlist |
 | 4 | **False** | Key results by `custom_id` |
@@ -1631,18 +1654,20 @@ Lessons 1–4 carry almost all the exam weight. Lesson 5 is useful for partner d
 
 .takeaways[
 <ol>
-<li><span class="num">1</span><div class="body"><strong>Register with a Partner Network email.</strong><span>Partner Academy certification page → purchase → Pearson VUE scheduling.</span></div></li>
+<li><span class="num">1</span><div class="body"><strong>Register with a Partner Network email.</strong><span>Partner Academy → Register → Pearson opens signed in: schedule and pay there.</span></div></li>
 <li><span class="num">2</span><div class="body"><strong>Online or test center.</strong><span>Government ID, clean desk, webcam for OnVUE. Closed book.</span></div></li>
-<li><span class="num">3</span><div class="body"><strong>Reschedule 48 h ahead to be safe.</strong><span>Retakes after 14, 30, then 90 days.</span></div></li>
+<li><span class="num">3</span><div class="body"><strong>Cancel or reschedule: 48 h before a test center, 1 h before OnVUE.</strong><span>Retakes after 14, 30, then 90 days.</span></div></li>
 <li><span class="num">4</span><div class="body"><strong>~2 min 15 s per item.</strong><span>Read the last line first, underline the constraint, strike the distractor patterns, flag and move on.</span></div></li>
 </ol>
 ]
+
+.source-line[Register: [anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification](https://anthropic-partners.skilljar.com/claude-certified-developer-foundations-certification)]
 
 ---
 
 # If you remember seven things
 
-.takeaways[
+.takeaways.tight[
 <ol>
 <li><span class="num">1</span><div class="body"><strong>Read stop_reason before content.</strong><span>Truncation, refusal, tool_use, window full.</span></div></li>
 <li><span class="num">2</span><div class="body"><strong>User waiting? Realtime. Bulk that can wait? Batch.</strong><span>50% off, up to 24 h.</span></div></li>
@@ -1681,6 +1706,7 @@ Pearson VUE: https://www.pearsonvue.com/us/en/anthropic.html
       ratio: '16:9',
       countIncrementalSlides: false,
       highlightLanguage: 'no-highlight',
+      highlightStyle: 'monokai',
       navigation: { scroll: false }
     });
   </script>

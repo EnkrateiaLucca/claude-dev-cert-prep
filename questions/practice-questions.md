@@ -29,7 +29,7 @@ An extraction service asks Claude for JSON. About 3% of responses fail to parse.
 
 <details><summary>Answer</summary>
 
-**B.** The trace names the cause: the output hit the token cap. A (prompt as policy): the model can't finish what the cap cut off. C (swap the model): same cap, same truncation. D (misses the constraint): temperature doesn't change length, and the newest models reject the parameter.
+**B.** The trace names the cause: the output hit the token cap. A (prompt as policy): the model can't finish what the cap cut off. C (swap the model): same cap, same truncation. D (misses the constraint): temperature doesn't change length, and the parameter was removed in API version 2026-10-21: any value returns a 400 on every model (current SDKs send this version).
 </details>
 
 ### Official sample 1 · D2 Applications and Integration
@@ -262,7 +262,7 @@ After a refactor of the history-building code, 15% of agent requests fail with `
 
 <details><summary>Answers</summary>
 
-1. False. Sampling never guarantees identical output, and the newest models reject the parameter.
+1. False. Sampling never guarantees identical output, and the parameter was removed in API version 2026-10-21: any value returns a 400 on every model (current SDKs send this version).
 2. False. Your code runs client tools; only server tools (web search, web fetch, code execution) run at Anthropic.
 3. True. Definitions load up front; defer loading or allowlist tools.
 4. False. Key results by `custom_id`.

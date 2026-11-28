@@ -11,7 +11,11 @@ Course materials for the O'Reilly live training [*Claude Certified Developer –
 | `questions/practice-questions.md` | 13 original exam-style questions, the 3 official samples, and a rapid-fire round, with answers and distractor analysis |
 | `cheatsheet.md` | The whole course on one page |
 | `exercises/` | Four hands-on builds that cover the exam guide's "build one Claude application" advice, plus a map of official notebooks by blueprint skill |
-| `research/` | Sourced notes on the exam guide and community resources |
+| `claude_api_basics_script_course.py` | Guided, runnable tour of the Messages API, one lesson per request field |
+| `basic_claude_api_stuff.py` | Minimal `uv run` smoke test for your API key |
+| `request-shapes-tokens.html` | Calculator: same tokens, different bill per request shape |
+| `research/` | Sourced research notes: exam guide, community resources, prompt-as-policy, November 2026 platform changes |
+| `research/03-prompt-as-policy.md` | Why prompt rules aren't controls |
 
 ## Schedule (120 min)
 
@@ -37,18 +41,18 @@ Exam code CCDV-F · 53 items · 120 minutes · multiple choice and multiple resp
 
 ## Community resources
 
-Spot-checked against current docs in October 2026. Community material is unofficial; verify anything that disagrees with the docs.
+Spot-checked against current docs in November 2026. Community material is unofficial; verify anything that disagrees with the docs.
 
 | Resource | What it offers |
 |---|---|
-| [vkorost/claude-certified-developer-guide](https://github.com/vkorost/claude-certified-developer-guide) | 23-chapter study book by a candidate who passed; every claim cites the docs; trap tables per chapter |
+| [vkorost/claude-certified-developer-guide](https://github.com/vkorost/claude-certified-developer-guide) | 23-chapter study book by a candidate who passed; every claim cites the docs; trap tables per chapter; written Sept 2026, before the 5.5 models: ch. 9's forced `tool_choice` advice now returns 400 on Opus 5.5, Sonnet 5.5 and Fable, and ch. 3's prefill paragraph is obsolete |
 | [preporato/claude-certification-guide](https://github.com/preporato/claude-certification-guide) | CCDV-F guide plus 30 questions with per-option explanations, including multiple response |
 | [gwythyr/ccdv-practice-exam](https://github.com/gwythyr/ccdv-practice-exam) | 53-question interactive practice exam with a "why not" for every distractor |
 | [asampath1/myClaudeLab](https://github.com/asampath1/myClaudeLab) | Per-domain question sets, labs, and a 53-item mock from a candidate who scored 896 |
-| [chittychat-studio/ccdvf-course](https://github.com/chittychat-studio/ccdvf-course) | Runnable code for a 12-episode CCDV-F video series |
+| [chittychat-studio/ccdvf-course](https://github.com/chittychat-studio/ccdvf-course) | Runnable code for a 9-episode CCDV-F video series |
 | [kuljotSB/Claude-Certified-Developer-CCDV-F](https://github.com/kuljotSB/Claude-Certified-Developer-CCDV-F) | Lab notebooks: Messages API, batches, structured outputs, MCP, Agent SDK |
 
-Watch out for older question banks that key forced `tool_choice`, assistant prefill, or `budget_tokens` as correct answers. Current models return a 400 for all three.
+Watch out for older question banks that key forced `tool_choice`, assistant prefill, or `budget_tokens` as correct answers. Current models return a 400 for prefill and `budget_tokens`; forced `tool_choice` returns a 400 on Opus 5.5, Sonnet 5.5 and Fable (Haiku 5.5 still accepts it).
 
 ## Before the session
 
@@ -57,4 +61,4 @@ Watch out for older question banks that key forced `tool_choice`, assistant pref
 3. Optional: an Anthropic API key and the SDK (`pip install anthropic` or `npm install @anthropic-ai/sdk`) for the exercises.
 4. Optional: Claude Code, to follow the configuration segment hands-on.
 
-Practice questions are original and are not drawn from the live exam, except the three official samples quoted from the public exam guide. Platform facts (models, pricing, feature availability) were checked against Anthropic's documentation in October 2026 and will change; the exam tests the reasoning, not the version numbers.
+Practice questions are original and are not drawn from the live exam, except the three official samples quoted from the public exam guide. Platform facts (models, pricing, feature availability) were checked against Anthropic's documentation in November 2026 and will change; the exam tests the reasoning, not the version numbers.
