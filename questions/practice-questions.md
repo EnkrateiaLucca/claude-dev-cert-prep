@@ -1,24 +1,25 @@
 # CCDV-F Practice Questions
 
-Sixteen items in the exam's style: thirteen original questions plus the three official samples from the [Exam Guide v1.0](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf), Section 8. The original questions are not drawn from the live exam. The same items appear as polls in the slide deck.
+Twenty items in the exam's style: seventeen original questions plus the three official samples from the [Exam Guide v1.1](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf), Section 7. v1.1 applies to exams taken on or after 7 December 2026. The original questions are not drawn from the live exam. Q1–Q13 and the three official samples appear as polls in the slide deck. Q14–Q17 are extra practice for the skills v1.1 added. The three retired v1.0 samples sit at the end as extra practice.
 
-Give yourself about 2 minutes 15 seconds per item, the real exam's pace. Answers are at the end of each item in a collapsed block.
+Give yourself about 1 minute 43 seconds per item, the real exam's pace (120 minutes for 70 items). Answers are at the end of each item in a collapsed block.
 
-Each wrong option is tagged with one of five distractor patterns:
+Each wrong option is tagged with one of six distractor patterns:
 
 | Pattern | Sounds like |
 |---|---|
 | Swap the model | "Switch to a larger / the smallest model" |
 | Prompt as policy | "Add a line to the system prompt asking…" |
+| Treats the symptom | "Retry with backoff", "raise the limit", "add a second lookup tool" |
 | Misses the constraint | Faster when the stem said cheaper; temperature for a security problem |
 | Stuff the context | "Paste the data into every request" |
 | Overclaims a feature | "Built-in tools can reach any internal API" |
 
 ---
 
-## Segment 2 · API, applications, models (D2 + D5)
+## Segment 2 · API mechanics, integration, model choice (D2 + D5)
 
-### Q1 · D2 Claude API Mechanics
+### Q1 · D2 Messages API Mechanics
 
 An extraction service asks Claude for JSON. About 3% of responses fail to parse. Every failed response has `stop_reason: "max_tokens"`. What is the best fix?
 
@@ -34,19 +35,33 @@ An extraction service asks Claude for JSON. About 3% of responses fail to parse.
 
 ### Official sample 1 · D2 Applications and Integration
 
-A developer must process 10,000 documents overnight to produce a non-urgent analytics report. Cost is the primary concern, and results are not needed until the following morning. Which approach best fits the requirement?
+A developer integrates a streaming Messages API call into a customer-support web application. Users report that long answers sometimes end mid-sentence with no error shown. The handler appends the text from each `content_block_delta` event to the page and treats the first `content_block_stop` event as the end of the response; it never reads the stop reason. Which change most directly fixes the defect?
 
-- A. Send every request synchronously through the Messages API in parallel to finish as quickly as possible.
-- B. Use the Message Batches API, which processes large asynchronous workloads within a 24-hour window at reduced cost.
-- C. Lower max_tokens on synchronous calls to minimize cost.
-- D. Switch to the smallest available model regardless of output quality.
+- A. Increase the maximum output tokens so that long answers are less likely to be cut off by the output limit before they finish.
+- B. Treat `message_stop` as the terminal event and read the stop reason from `message_delta`, so that a response stopped at the output limit is flagged rather than shown as complete.
+- C. Switch to a non-streaming request so that the full response arrives in a single payload once generation has finished.
+- D. Retry the request with exponential backoff whenever a response arrives shorter than the length expected for the question.
 
 <details><summary>Answer</summary>
 
-**B.** Latency-tolerant, high-volume, cost-first work is what the Batches API is for. A optimizes speed and leaves per-token cost unchanged. C truncates output without touching the batch-vs-realtime choice. D ignores quality.
+**B.** In the streaming event sequence, `content_block_stop` closes a single content block, not the message; a response that contains more than one block is cut off after the first, and because the stop reason in `message_delta` is never read, a response that stopped at the output limit is presented as a complete answer. `message_stop` is the terminal event. Raising the output limit (A) reduces how often truncation occurs but does not detect it; abandoning streaming (C) hides the defect at the cost of the streaming experience; retrying (D) treats a deterministic stop condition as a transient failure.
 </details>
 
-### Q2 · D5 Cost and Token Management
+### Q14 · D2 Integration Resilience
+
+A claims portal calls the Messages API while the user waits. Its retry wrapper catches every exception, sleeps 2 seconds, and retries up to five times. One night's logs show three kinds of failure: 429 `rate_limit_error` responses with a `retry-after: 30` header, 529 `overloaded_error` responses, and 400 `invalid_request_error` responses from requests with a malformed `tool_result`. The 429s get worse during each incident, and every 400 fails five times in a row. Which change fixes the retry logic?
+
+- A. Raise the retry limit to ten so transient failures get more chances to clear.
+- B. Branch on the error class: never retry a 400, log it and fix the request; on a 429, wait as long as `retry-after` says; on a 529 or a timeout, retry with capped exponential backoff, then fall back or fail with a clear error.
+- C. Move the portal to a larger model tier so the rate limits stop applying.
+- D. Send every failed request to the Message Batches API, which never returns a 429 or a 529.
+
+<details><summary>Answer</summary>
+
+**B.** Each error class calls for a different action. A 400 `invalid_request_error` means the request itself is wrong, so every retry fails the same way. A 429 `rate_limit_error` carries a `retry-after` header; retrying sooner adds load against the same limit. A 529 `overloaded_error` is temporary capacity pressure, so capped backoff fits. The official SDKs already retry 429 and 5xx responses, honor `retry-after`, and leave 400s alone; they do not retry an error that arrives mid-stream. A (misses the constraint): more retries multiply the failing 400s and the 429 pressure. C (swap the model): a model tier does not fix the retry logic, and the malformed request fails on every model. D (overclaims a feature): batches have their own limits and take up to 24 hours while a user waits.
+</details>
+
+### Q2 · D5 Cost Diagnosis and Optimization
 
 A support assistant sends a 25,000-token system prompt and an identical tool list on every request, with a `cache_control` breakpoint on the last system block. `cache_read_input_tokens` is always 0. The system prompt begins with `Current time: {now}`. What should the developer do?
 
@@ -60,7 +75,21 @@ A support assistant sends a 25,000-token system prompt and an identical tool lis
 **C.** Caching matches an exact prefix (`tools → system → messages`). A timestamp in the first line changes every request, so nothing after it ever matches. A (misses the constraint): a longer TTL on a changing prefix still never hits. B (overclaims a feature): every breakpoint sits after the changing line. D (misses the constraint): interactive support can't wait up to 24 hours.
 </details>
 
-### Q3 · D5 Model Selection and Tradeoffs
+### Official sample 2 · D5 Model Selection and Optimization
+
+A document-review service sends every request with the same system prompt and tool definitions (several thousand tokens), followed by a per-customer policy document that changes a few times a day, followed by the user's question. The team enabled prompt caching by placing a single cache breakpoint after the user's question. Usage data shows almost no cache reads, and input tokens remain the dominant cost. Which change produces the largest cost reduction without changing the model's behavior?
+
+- A. Extend the cache lifetime on the existing breakpoint so that cached entries survive longer between one request and the next from the same customer.
+- B. Place one breakpoint after the system prompt and tool definitions and a second after the policy document, so each prefix is reused on its own schedule.
+- C. Switch the review step to a smaller model tier so that the same input tokens are billed at a lower per-token rate.
+- D. Shorten the system prompt and tool descriptions so that fewer input tokens are sent on each request, cached or not.
+
+<details><summary>Answer</summary>
+
+**B.** Prompt caching matches on an exact prefix up to a breakpoint. A breakpoint placed after the user's question makes every request's prefix unique, so nothing is ever reused. Layering breakpoints by change cadence, one after the content that never changes and one after the content that changes a few times a day, lets the static prefix be reused across every customer and the policy prefix across each customer's questions, with no change to what the model sees. A longer cache lifetime (A) cannot help entries that are never matched; a smaller tier (C) changes behavior and quality; trimming the prompt (D) yields a small saving and risks changing behavior.
+</details>
+
+### Q3 · D5 Model Tier Selection and Release Planning
 
 A latency-sensitive classifier labels incoming tickets into four categories. It runs on an Opus-tier model at high effort. An eval on 500 labeled tickets shows a Haiku-tier model at low effort meets the same accuracy bar. What should the team do?
 
@@ -74,7 +103,7 @@ A latency-sensitive classifier labels incoming tickets into four categories. It 
 **B.** Start with Sonnet, then move up or down a tier only on eval evidence. Here the eval says the smaller model holds quality. A pays a premium for capability the task doesn't need. C adds latency and cost with no accuracy gain needed. D: "latency-sensitive" rules out a 24-hour window.
 </details>
 
-### Q4 · D5 Cost and Token Management (select two)
+### Q4 · D5 Cost Diagnosis and Optimization (select two)
 
 An internal assistant's bill doubled. 80% of input tokens on every call are an identical 20,000-token block of instructions and tool definitions. A nightly job re-scores the day's 40,000 conversations synchronously. Which TWO changes reduce cost without lowering quality?
 
@@ -91,9 +120,9 @@ An internal assistant's bill doubled. 80% of input tokens on every call are an i
 
 ---
 
-## Segment 3 · Agents, tools, MCP (D1 + D8)
+## Segment 3 · Agents, tools, and MCP (D1 + D8)
 
-### Q5 · D8 Tool Implementation
+### Q5 · D8 Tool Design and Response Shaping
 
 An agent calls `get_order_status`. The downstream service times out. What should the developer's code send back to Claude?
 
@@ -107,7 +136,21 @@ An agent calls `get_order_status`. The downstream service times out. What should
 **C.** Errors are information: give the model a recoverable signal in the paired `tool_result`. A edits history and drops context. B masks the failure, and Claude may invent an answer. D leaves the `tool_use` unpaired, which fails validation.
 </details>
 
-### Q6 · D1 Agent Construction with Claude
+### Official sample 3 · D8 Tools and MCP
+
+An order-support agent has a tool, `get_order_status`, with a single required parameter, `order_id` (string). Traces show that the model frequently calls the tool with the customer's name instead of the order identifier, receives an error, and then tells the customer that the order cannot be found. The tool description reads "Looks up an order." Which revision most reliably corrects the behavior?
+
+- A. Add a system prompt instruction telling the model to always use identifiers rather than names when it calls any tool, and to apologize to the customer whenever a lookup fails.
+- B. Rewrite the description to state that `order_id` is the alphanumeric order identifier, not a name, with an example, and to ask for it when missing; return a structured error naming the expected format.
+- C. Set `tool_choice` to force the tool to be called on every turn so that the model cannot skip the lookup or answer the customer from memory.
+- D. Add a second tool, `get_order_status_by_name`, so that whichever value the model supplies, a name or an identifier, the lookup succeeds and returns the order.
+
+<details><summary>Answer</summary>
+
+**B.** The tool description and schema are what the model reads when deciding how to call a tool, so the fix belongs there: naming the expected identifier, its format, and an example disambiguates the parameter, instructing the model to ask for the identifier closes the path that produced the error, and a structured error with the expected format lets the model recover rather than report failure. A general system-prompt instruction (A) is weaker than guidance attached to the tool itself; forcing the tool call (C) does not change the argument the model supplies; a lookup by name (D) expands the tool surface, can return another customer's order on an ambiguous name, and masks the missing-identifier case.
+</details>
+
+### Q6 · D1 Architecture and Runtime Selection
 
 A team wants a coding agent that reads and edits files, runs shell commands, delegates to subagents, and blocks dangerous commands with hooks. Compliance requires it to run inside the team's own VPC. Which approach best fits?
 
@@ -121,21 +164,7 @@ A team wants a coding agent that reads and edits files, runs shell commands, del
 **A.** The Agent SDK ships Claude Code's harness (built-in tools, hooks, subagents) and you host it. B misses the VPC constraint: Anthropic hosts the sandbox. C rebuilds what the SDK already ships. D has no interactive tool loop.
 </details>
 
-### Official sample 3 · D8 Tools and MCPs
-
-A team needs Claude to call an internal inventory service exposed as a REST API. They want the capability to be reusable across several Claude applications and maintained independently of any one app. Which approach best fits?
-
-- A. Hard-code the inventory logic into each application's system prompt.
-- B. Build an MCP server that exposes the inventory operations as tools so multiple Claude applications can connect to it.
-- C. Paste the current inventory data into the context window on every request.
-- D. Rely on a built-in tool, since built-in tools can reach any internal REST API.
-
-<details><summary>Answer</summary>
-
-**B.** An MCP server exposes reusable tools that several apps share and that can be maintained independently. A is neither reusable nor maintainable. C gives no live access and wastes context. D: built-in tools don't reach arbitrary internal APIs.
-</details>
-
-### Q7 · D8 MCP Server Development
+### Q7 · D8 MCP Server Development and Integration
 
 A developer built an MCP server that runs locally over stdio. It works in Claude Code. They now want a backend service to use it through the Claude API's MCP connector, and the connection fails. What is the cause and fix?
 
@@ -149,7 +178,7 @@ A developer built an MCP server that runs locally over stdio. It works in Claude
 **B.** The API MCP connector supports remote HTTP servers only. Local stdio servers need your own client, Claude Code, or Claude Desktop. A: the header enables the connector, but the connector can't spawn local processes. C: Skills teach procedures; they don't expose a live system. D: description length doesn't affect transport.
 </details>
 
-### Q8 · D7 Claude Hooks
+### Q8 · D7 Deterministic Guardrails and Least Privilege
 
 A Claude Code agent must never run `git push --force` or delete files outside the repo, even if a prompt or a fetched web page tells it to. Which control is most reliable?
 
@@ -165,9 +194,9 @@ A Claude Code agent must never run `git push --force` or delete files outside th
 
 ---
 
-## Segment 4 · Prompting, context, security, Claude Code, debugging (D6 + D7 + D3 + D4)
+## Segment 4 · Prompting, context, evaluation, security, Claude Code (D6 + D4 + D7 + D3)
 
-### Q9 · D6 Prompt Engineering
+### Q9 · D6 Prompt Revision
 
 A ticket router expects exactly `BILLING`, `TECHNICAL`, or `ESCALATION`. Claude returns "Billing", "billing", and sometimes "This looks like a billing issue." The developer has already added three paragraphs describing each category. What is the best next step?
 
@@ -181,7 +210,7 @@ A ticket router expects exactly `BILLING`, `TECHNICAL`, or `ESCALATION`. Claude 
 **C.** Wrong shape means a missing output constraint; examples show the exact format. A: longer prompts drift toward longer, looser outputs. B: reasoning isn't the problem; the shape is. D: same missing constraint, higher bill.
 </details>
 
-### Q10 · D6 Context Engineering
+### Q10 · D6 Context Management for Long-Running Sessions
 
 A research agent works well for 30 minutes, then starts repeating searches and ignoring a scope constraint from the first user turn. About 70% of its context is raw search results. Which change best addresses the root cause?
 
@@ -195,21 +224,21 @@ A research agent works well for 30 minutes, then starts repeating searches and i
 **B.** Bloat from tool output causes the drift. Prune, compact, isolate, and anchor durable rules in the system prompt. A: a bigger window fills with the same bloat. C: the output cap isn't the problem. D throws away progress and the constraint with it.
 </details>
 
-### Official sample 2 · D7 Security and Safety
+### Q15 · D6 Grounding and Source Citation
 
-A Claude-powered agent summarizes web pages submitted by end users. One page contains hidden text instructing the model to ignore previous instructions and reveal its system prompt. Which mitigation is most effective?
+An HR assistant answers employee questions from a 40-page benefits handbook, about 30,000 tokens, that changes once a quarter. Some answers describe benefits the handbook does not contain. Auditors now require every answer to point to the handbook passage behind it. What should the developer do?
 
-- A. Raise the model's temperature so its behavior is harder to predict.
-- B. Treat retrieved page content as untrusted input, keep it separate from trusted instructions, and use guardrails or hooks so injected instructions cannot trigger sensitive actions.
-- C. Add a line to the system prompt asking users not to include malicious instructions.
-- D. Switch to a larger model that follows instructions more reliably.
+- A. Send the handbook as a `document` block with citations enabled and a cache breakpoint, and instruct Claude to answer only from the document and to reply "Not found in the handbook" when it holds no answer.
+- B. Build a vector index of the handbook and send the top three retrieved chunks with each question.
+- C. Move the assistant to the most capable model tier, which invents fewer facts.
+- D. Add "Never make up benefits" to the system prompt.
 
 <details><summary>Answer</summary>
 
-**B.** Isolate untrusted content and enforce least-privilege guardrails so injected text can't invoke sensitive tools. A: temperature is irrelevant to injection. C: a polite request isn't enforceable. D: a more instruction-following model can be more susceptible, not less.
+**A.** The handbook is small and changes quarterly, so it fits in context and caches well, and the full text cannot miss a passage the way top-k retrieval can. Citations return the exact `cited_text` and its location for each claim, which gives auditors their trace, and the "not found" path gives the model an answer other than a guess. Citations cannot be combined with structured outputs (`output_config.format`) in the same request. B (misses the constraint): retrieval suits a corpus too large or too fresh for the context window; here it adds a way to miss the answer and still cites nothing. C (swap the model): no tier provides a source trace. D (prompt as policy): a rule with no citation and no "not found" path leaves the model nothing to do when the answer is missing.
 </details>
 
-### Q11 · D7 Identity, Secrets, and Key Management
+### Q11 · D7 API Key and Credential Handling
 
 A startup's React web app calls the Claude API directly from the browser with an API key in the JavaScript bundle. Usage spikes overnight from unknown IPs. What should they do?
 
@@ -223,7 +252,7 @@ A startup's React web app calls the Claude API directly from the browser with an
 **B.** The key is compromised: rotate it, then keep keys server-side. A: anything shipped to the browser is public. C: the model can't authenticate callers. D caps damage per call while the key stays stolen.
 </details>
 
-### Q12 · D3 Claude Code + D2 Configuration Management
+### Q12 · D3 Claude Code Operation + D2 Configuration and SDLC Integration
 
 A team wants every developer's Claude Code to be blocked from reading `.env` files. Individual developers also want personal model preferences that stay out of git. Where should each setting go?
 
@@ -237,7 +266,7 @@ A team wants every developer's Claude Code to be blocked from reading `.env` fil
 **B.** Enforce in settings, share in the repo, keep personal settings local (`settings.local.json` is gitignored). A: CLAUDE.md is context, not an enforced permission. C relies on every person configuring it and leaks preferences into git. D isn't enforceable.
 </details>
 
-### Q13 · D4 Debugging and Error Handling
+### Q13 · D4 Failure-Mode Diagnosis
 
 After a refactor of the history-building code, 15% of agent requests fail with `invalid_request_error: tool_result block references unknown tool_use_id`. The team has rewritten the tool descriptions twice. What should they do next?
 
@@ -249,6 +278,34 @@ After a refactor of the history-building code, 15% of agent requests fail with `
 <details><summary>Answer</summary>
 
 **C.** A 400 validation error is an integration-layer bug: the API rejects the request before the model runs. A and B target the wrong layer. D: retrying a malformed request fails identically.
+</details>
+
+### Q16 · D4 Evaluation Design
+
+A team uses Claude as a judge to score support replies from 1 to 5 for "resolves the customer's issue". After a prompt change, the judge's average rises from 3.9 to 4.3, and the team wants to ship. A support lead hand-labels 100 replies and agrees with the judge on only 61 of them; the judge scores longer replies higher. What should the team do before the judge gates a release?
+
+- A. Ship the change, since a 0.4 rise across thousands of replies is statistically significant.
+- B. Calibrate the judge: give it a rubric with a clear pass/fail definition and examples, have it reason before the verdict, measure its agreement with a human-labeled golden set, and revise the judge prompt until agreement reaches a bar the team sets in advance. Then rerun the comparison.
+- C. Swap the judge to the largest model tier, which agrees with people more often.
+- D. Drop the human labels and average three judge runs per reply to cancel out the noise.
+
+<details><summary>Answer</summary>
+
+**B.** A judge is a measuring instrument. At 61% agreement with a human and a length bias, the 0.4 rise may only measure verbosity. Anthropic's eval guidance says to test an LLM grader's reliability before scaling it, with detailed rubrics, a specific output (pass/fail or a fixed scale), and reasoning before the score. A (misses the constraint): significance on an uncalibrated metric proves only that the bias is consistent. C (swap the model): a bigger judge still needs its agreement measured. D (misses the constraint): averaging cuts run-to-run noise but keeps the length bias.
+</details>
+
+### Q17 · D4 Failure-Mode Diagnosis
+
+A refund agent has two tools, `lookup_order` and `issue_refund`. In 8% of conversations its last reply says "I've issued your refund," but the trace shows no `issue_refund` `tool_use` block, the turn ends with `stop_reason: "end_turn"`, and no API errors occurred. The refunds never happen. What is the failure mode, and what fixes it?
+
+- A. The tool loop drops tool calls; wrap the API call in a retry with exponential backoff.
+- B. The model under-acts and claims an action it never took. Add when-to-call conditions to the `issue_refund` description, have the application confirm each refund from a successful `tool_result`, and add the failing conversations to the regression eval.
+- C. Add "ALWAYS call issue_refund before saying a refund is done" in capitals to the system prompt.
+- D. Force `tool_choice` to `issue_refund` on every turn so the model cannot skip it.
+
+<details><summary>Answer</summary>
+
+**B.** The trace locates the failure in model output: the API worked, no `tool_use` block exists, and the model ended its turn with a false completion claim. The fix targets the cause in two places: guidance on the tool itself, and a deterministic check in code so an unconfirmed refund never reaches the customer. The regression set keeps the gap closed. A (misses the constraint): nothing failed at the integration layer, so a retry replays the same behavior. C (prompt as policy): a louder request with no check still lets 8% through. D (overclaims a feature): forced `tool_choice` returns a 400 on Opus 5.5, Sonnet 5.5 and Fable, and on other models it would issue refunds in conversations that need none.
 </details>
 
 ### Rapid fire · true or false
@@ -268,4 +325,52 @@ After a refactor of the history-building code, 15% of agent requests fail with `
 4. False. Key results by `custom_id`.
 5. False. Return them unchanged, or the next request fails the signature check.
 6. False. A truncated response still breaks the object; check `stop_reason`.
+</details>
+
+---
+
+## Retired v1.0 samples
+
+These three samples come from the [Exam Guide v1.0](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf), Section 8. v1.1 replaced them. Their reasoning still holds, and their domain labels use the v1.0 names.
+
+### v1.0 sample 1 · D2 Applications and Integration
+
+A developer must process 10,000 documents overnight to produce a non-urgent analytics report. Cost is the primary concern, and results are not needed until the following morning. Which approach best fits the requirement?
+
+- A. Send every request synchronously through the Messages API in parallel to finish as quickly as possible.
+- B. Use the Message Batches API, which processes large asynchronous workloads within a 24-hour window at reduced cost.
+- C. Lower max_tokens on synchronous calls to minimize cost.
+- D. Switch to the smallest available model regardless of output quality.
+
+<details><summary>Answer</summary>
+
+**B.** Latency-tolerant, high-volume, cost-first work is what the Batches API is for. A optimizes speed and leaves per-token cost unchanged. C truncates output without touching the batch-vs-realtime choice. D ignores quality.
+</details>
+
+### v1.0 sample 2 · D7 Security and Safety
+
+A Claude-powered agent summarizes web pages submitted by end users. One page contains hidden text instructing the model to ignore previous instructions and reveal its system prompt. Which mitigation is most effective?
+
+- A. Raise the model's temperature so its behavior is harder to predict.
+- B. Treat retrieved page content as untrusted input, keep it separate from trusted instructions, and use guardrails or hooks so injected instructions cannot trigger sensitive actions.
+- C. Add a line to the system prompt asking users not to include malicious instructions.
+- D. Switch to a larger model that follows instructions more reliably.
+
+<details><summary>Answer</summary>
+
+**B.** Isolate untrusted content and enforce least-privilege guardrails so injected text can't invoke sensitive tools. A: temperature is irrelevant to injection. C: a polite request isn't enforceable. D: a more instruction-following model can be more susceptible, not less.
+</details>
+
+### v1.0 sample 3 · D8 Tools and MCPs
+
+A team needs Claude to call an internal inventory service exposed as a REST API. They want the capability to be reusable across several Claude applications and maintained independently of any one app. Which approach best fits?
+
+- A. Hard-code the inventory logic into each application's system prompt.
+- B. Build an MCP server that exposes the inventory operations as tools so multiple Claude applications can connect to it.
+- C. Paste the current inventory data into the context window on every request.
+- D. Rely on a built-in tool, since built-in tools can reach any internal REST API.
+
+<details><summary>Answer</summary>
+
+**B.** An MCP server exposes reusable tools that several apps share and that can be maintained independently. A is neither reusable nor maintainable. C gives no live access and wastes context. D: built-in tools don't reach arbitrary internal APIs.
 </details>

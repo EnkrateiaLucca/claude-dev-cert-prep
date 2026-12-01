@@ -70,6 +70,10 @@
     /* Dense tables (7+ rows) step down one size */
     .dense table { font-size: 0.68em; }
     .dense th, .dense td { padding: 0.35em 0.6em; }
+    /* Extra-dense tables (12+ rows): readiness map */
+    .xdense table { font-size: 0.62em; margin-top: 0.3em; }
+    .xdense th, .xdense td { padding: 0.22em 0.55em; }
+    .xdense h1 { font-size: 1.4em; margin: 0.1em 0 0.2em; }
 
     /* TITLE slides: dark, four-color top bar */
     .title {
@@ -211,6 +215,7 @@
       padding: 0.45em 0.9em; font-weight: 700; font-size: 0.9em;
     }
     .answer table { font-size: 0.7em; }
+    .answer blockquote { font-size: 0.7em; line-height: 1.4; }
 
     /* Q&A / break cue */
     .cue { text-align: center; }
@@ -232,13 +237,13 @@ class: title
 .footer[Claude Certified Developer – Foundations (CCDV-F)<span>O'Reilly Live Training · Lucas Soares</span>]
 
 ???
-Welcome. Two hours, five segments, eight domains, about fifteen exam-style questions as live polls.
+Welcome. Two hours, five segments, eight domains, seventeen exam-style questions as live polls, plus a rapid-fire round.
 
 Goal: read a CCDV-F item, find the deciding constraint in the stem, name the distractor pattern behind each wrong option, and pick the purpose-built mechanism.
 
 Repo: github.com/EnkrateiaLucca/claude-dev-cert-prep. Practice questions, cheat sheet, exercises.
 
-All practice questions are original except the three official samples from the public exam guide.
+All practice questions are original except the three official samples from the public exam guide v1.1 (effective 7 December 2026).
 
 ---
 
@@ -247,15 +252,17 @@ All practice questions are original except the three official samples from the p
 | Segment | Clock | Domains | Weight |
 |---|---|---|---|
 | 1 · The exam + blueprint | 0:00–0:15 | All | · |
-| 2 · API, applications, models | 0:15–0:55 | D2 + D5 | 49.9% |
-| 3 · Agents, tools, MCP | 0:55–1:25 | D1 + D8 | 25.3% |
-| 4 · Prompting, context, security, Claude Code, debugging | 1:25–1:50 | D6 + D7 + D3 + D4 | 24.8% |
+| 2 · API, integration, models | 0:15–0:50 | D2 + D5 | 32% |
+| 3 · Agents, tools, MCP | 0:50–1:20 | D1 + D8 | 27% |
+| 4 · Prompting, context, evaluation, security, Claude Code | 1:20–1:50 | D6 + D4 + D7 + D3 | 41% |
 | 5 · Readiness map + study plan | 1:50–2:00 | All | · |
 
 *Every segment ends with polls in the official item style.*
 
 ???
-Time follows weight. Segment 2 gets the most time: Applications and Integration alone is a third of the exam.
+Time follows weight, and v1.1 flattened the weights. Segment 4 carries the most weight (41%) across four domains, so it gets 30 minutes. Segment 2 carries 32% in two domains and gets 35.
+
+Evaluation (10%) and Claude Code (8%) now get real time in Segment 4. In v1.0 they were 5.7% together.
 
 Break at the end of Segment 2.
 
@@ -269,11 +276,11 @@ class: title, divider
 
 .chips[
 .chip[Logistics]
-.chip[8 domains · 25 weighted skills]
+.chip[8 domains · 24 named skills]
 .chip[How items are written]
 ]
 
-.footer[Exam Guide v1.0 · July 2026<span>research/01-exam-guide.md</span>]
+.footer[Exam Guide v1.1 · effective 7 Dec 2026<span>research/05-exam-guide-v1.1.md</span>]
 
 ---
 
@@ -281,43 +288,70 @@ class: title, divider
 
 | Item | Detail |
 |---|---|
-| Format | **53 items** · multiple choice + multiple response (item says how many) |
-| Time | 120 min · **~2 min 15 s per item** · plan ~135 min in the seat |
+| Format | **70 items: 60 scored + 10 unscored** (not identified) · scenario-based multiple choice; each item says how many to select |
+| Time | 120 min · **~1 min 43 s per item** · plan ~135 min in the seat |
 | Pass | Scaled **720** on 100–1,000 · 720 ≠ 72% raw |
+| Score report | Pass/fail + scaled score + **percent correct per domain** |
 | Delivery | **$125** · Pearson VUE, online (OnVUE) or test center · closed book |
 | Prereqs | None · recommended 1–5 yrs SWE + 6+ months with Claude |
 | Validity | 12 months · free non-proctored renewal |
 
 ???
-All from the official Exam Guide v1.0, effective July 2026. Exam code CCDV-F.
+All from the official Exam Guide v1.1, effective 7 December 2026. Exam code CCDV-F.
+
+Unscored items look like every other item. Answer all 70 at full effort. 120 minutes over 70 items is about 1 min 43 s each, down from 2 min 15 s in v1.0.
+
+The per-domain percentages help you plan a retake. They don't decide pass or fail; the total scaled score does.
 
 Eligibility: registration needs a Claude Partner Network organization email. Say this up front; not everyone in the room can sit the exam today. The material is still the best map of what Anthropic thinks a Claude developer should know.
 
 Retakes: 14 days, then 30, then 90. Max 4 attempts in 12 months. Each attempt pays the fee. Higher partner tiers get 50% off.
 
-FAQ (Nov 2026): test center 48 h, OnVUE 1 h; missing the window forfeits the fee. The guide's 24 h is outdated.
+Cancel or reschedule: test center 48 h, OnVUE 1 h; missing the window forfeits the fee. v1.1 of the guide states the same windows.
 
 ---
 
 class: dense
 
-# Eight domains, 25 weighted skills
+# Eight domains, 24 named skills
 
-| # | Domain | Weight | ~Items of 53 |
+| # | Domain | Weight | ~Scored items of 60 |
 |---|---|---|---|
-| D2 | **Applications and Integration** | **33.1%** | ~18 |
-| D5 | Model Selection and Optimization | 16.8% | ~9 |
-| D1 | Agents and Workflows | 14.7% | ~8 |
-| D6 | Prompt and Context Engineering | 11.0% | ~6 |
-| D8 | Tools and MCPs | 10.6% | ~6 |
-| D7 | Security and Safety | 8.1% | ~4 |
-| D3 | Claude Code | 3.1% | ~2 |
-| D4 | Eval, Testing, and Debugging | 2.6% | ~1 |
+| D2 | **Applications and Integration** | **20%** | ~12 |
+| D1 | Agents and Workflows | 17% | ~10 |
+| D6 | Prompt and Context Engineering | 15% | ~9 |
+| D5 | Model Selection and Optimization | 12% | ~7 |
+| D4 | Eval, Testing, and Debugging | 10% | ~6 |
+| D8 | Tools and MCP | 10% | ~6 |
+| D3 | Claude Code | 8% | ~5 |
+| D7 | Security and Safety | 8% | ~5 |
+
+.source-line[CCDV-F Exam Guide v1.1, Section 5 · weights per domain only; skills have names, no numbers, no weights]
 
 ???
-Item counts are weight × 53, rounded. The guide doesn't say how many items are unscored.
+Item counts are weight × 60 scored items, rounded. The 10 unscored items are extra and don't count.
 
-Top four domains are 75.6% of the exam. Claude Code and Evals together are under 6%.
+v1.1 lists 24 skills, two to four per domain. It gives no per-skill weight, so treat every skill in a domain as fair game.
+
+No domain is above 20%. The top four domains are 64% of the exam, down from 75.6% in v1.0.
+
+---
+
+class: dense
+
+.eyebrow-label[Sitting before 7 Dec? You get v1.0]
+
+# Same exam, older blueprint
+
+| Version | D1 | D2 | D3 | D4 | D5 | D6 | D7 | D8 |
+|---|---|---|---|---|---|---|---|---|
+| v1.0 (to 6 Dec) | 14.7 | **33.1** | 3.1 | 2.6 | 16.8 | 11.0 | 8.1 | 10.6 |
+| v1.1 (from 7 Dec) | 17 | 20 | 8 | 10 | 12 | 15 | 8 | 10 |
+
+v1.0: **53 items** · 25 numbered skills · ~2 min 15 s per item · older official samples. Time, pass mark and fee are the same.
+
+???
+Only for people booked before 7 December. For them, D2 (a third of the exam) and D5 deserve more time, and D3 and D4 less. Everything taught today still applies. v1.0 details: research/01-exam-guide.md.
 
 ---
 
@@ -325,16 +359,16 @@ Top four domains are 75.6% of the exam. Claude Code and Evals together are under
 
 .takeaways[
 <ol>
-<li><span class="num">1</span><div class="body"><strong>~20% is plain software engineering.</strong><span>Requirements, life cycle, REST/JSON/async, version control, SDKs, websockets. No Claude feature named.</span></div></li>
-<li><span class="num">2</span><div class="body"><strong>Claude Code leaks out of D3.</strong><span>CLAUDE.md and settings.json sit in D2. Hooks sit in D1 and D7. Skills sit in D8.</span></div></li>
-<li><span class="num">3</span><div class="body"><strong>D5 is mostly fundamentals.</strong><span>Tokens, sampling, thinking, effort, SDK plumbing. Pure "Opus vs Sonnet vs Haiku" is only 2.7%.</span></div></li>
+<li><span class="num">1</span><div class="body"><strong>The weights flattened.</strong><span>The top pair (D2 + D5) fell from 49.9% to 32%. No domain is above 20%.</span></div></li>
+<li><span class="num">2</span><div class="body"><strong>You can't skip Eval and Claude Code anymore.</strong><span>D3 + D4 rose from 5.7% to 18%: about 11 scored items.</span></div></li>
+<li><span class="num">3</span><div class="body"><strong>Many skills start from a broken system.</strong><span>Integration Resilience, Agent Pattern Diagnosis, Failure-Mode Diagnosis, Cost Diagnosis: read the trace, name the defect, fix the cause.</span></div></li>
 </ol>
 ]
 
 ???
-Skills 2.1, 2.2, 2.4, 5.2 = 19.7%, about ten items with no Claude feature in the skill text.
+v1.1 dropped the generic software-engineering skills (requirements, life cycle). Every v1.1 skill names a Claude-specific job.
 
-The biggest single skill is 2.5 Claude Application Design (8.6%): how Claude reads instructions across Claude Code, Desktop, claude.ai, API and SDKs, content boundaries, schema design, session hygiene, plugins.
+Claude Code still leaks out of D3: CLAUDE.md and settings.json sit in D2 Configuration and SDLC Integration. Hooks sit in D1 Agent SDK Construction and D7 Deterministic Guardrails. Skills sit in D8 Capability Mechanism Selection.
 
 ---
 
@@ -344,16 +378,16 @@ The biggest single skill is 2.5 Claude Application Design (8.6%): how Claude rea
 <div>
 <div class="col-head">THE STEM</div>
 <ul>
-<li>2–3 sentence scenario</li>
-<li>One <strong>deciding constraint</strong>, stated plainly: "cost is the primary concern", "hidden text", "reusable across several apps"</li>
-<li>"Which approach <strong>best</strong> fits?"</li>
+<li>A scenario: an app, a symptom, often the handler code, config or trace described in prose</li>
+<li>One <strong>deciding constraint</strong>: "never reads the stop reason", "changes a few times a day", "without changing the model's behavior"</li>
+<li>"Which change <strong>most directly</strong> fixes it?"</li>
 </ul>
 </div>
 <div>
 <div class="col-head green">THE RIGHT ANSWER</div>
 <ul>
-<li>Names the <strong>purpose-built mechanism</strong>: Batches API, input isolation + guardrails, an MCP server</li>
-<li>Enforces in code, not in prose</li>
+<li>Fixes the <strong>cause</strong> the scenario describes: the terminal event, the breakpoint placement, the tool description</li>
+<li>Enforces in code or schema, not in prose</li>
 <li>Smallest change that meets the constraint</li>
 </ul>
 </div>
@@ -362,22 +396,25 @@ The biggest single skill is 2.5 Claude Application Design (8.6%): how Claude rea
 *Underline the constraint before you read the options.*
 
 ???
-All three official samples share this shape. All three answers happen to be B; don't read a pattern into letters.
+All three v1.1 official samples share this shape: a working system with one defect, then four fixes. Three of the fixes treat the symptom. All three answers happen to be B again; don't read a pattern into letters.
 
 ---
 
-# Five distractor patterns
+# Six distractor patterns
 
 | Pattern | Sounds like |
 |---|---|
-| **Swap the model** | "Switch to a larger / the smallest model" |
+| **Swap the model** | "Switch to a larger / a smaller model tier" |
 | **Prompt as policy** | "Add a line to the system prompt asking…" |
+| **Treats the symptom** | "Retry with backoff", "raise the limit", "add a second lookup tool" |
 | **Misses the constraint** | Faster when the stem said cheaper; temperature for a security problem |
 | **Stuff the context** | "Paste the data into every request" |
 | **Overclaims a feature** | "Built-in tools can reach any internal API" |
 
 ???
-Every wrong option in the three official samples fits one of these. Name the pattern and you eliminate the option in seconds.
+Every wrong option in the three v1.1 official samples fits one of these. Name the pattern and you eliminate the option in seconds.
+
+"Treats the symptom" is new with v1.1. Its samples are diagnosis items, and their wrong options hide or soften the defect: retrying a deterministic stop, raising an output limit, adding a tool that masks a missing identifier.
 
 ---
 
@@ -389,7 +426,7 @@ class: question
 
 .options[
 - **A.** Claude Code + Eval, Testing, and Debugging
-- **B.** Agents and Workflows + Tools and MCPs
+- **B.** Agents and Workflows + Tools and MCP
 - **C.** Applications and Integration + Model Selection and Optimization
 - **D.** Prompt and Context Engineering + Security and Safety
 ]
@@ -400,55 +437,63 @@ class: answer
 
 .q-label[Warm-up · Answer]
 
-.correct[C · Applications and Integration + Model Selection ≈ 50%]
+.correct[C · Applications and Integration + Model Selection = 32%]
 
 | Option | Weight |
 |---|---|
-| A | 3.1 + 2.6 = **5.7%** |
-| B | 14.7 + 10.6 = **25.3%** |
-| C | 33.1 + 16.8 = **49.9%** |
-| D | 11.0 + 8.1 = **19.1%** |
+| A | 8 + 10 = **18%** |
+| B | 17 + 10 = **27%** |
+| C | 20 + 12 = **32%** |
+| D | 15 + 8 = **23%** |
 
-*Half the exam is API mechanics, app design, and model fundamentals.*
+*C still wins, by 5 points. No pair covers even a third of the exam: two weeks on two domains leaves too much uncovered.*
 
 ???
-People overweight agents and Claude Code because they're the exciting part. The blueprint rewards the plumbing.
+In v1.0 this pair was 49.9% and A was 5.7%. The weights flattened. A pair you could skip in v1.0 (Claude Code + Eval) is now 18%, about 11 scored items.
+
+Study all eight domains. Use the weights to set the order, and give each domain some time.
 
 ---
 
 class: title, divider
 
-.session-label[SEGMENT 2 · 0:15 → 0:55 · 40 MIN]
+.session-label[SEGMENT 2 · 0:15 → 0:50 · 35 MIN]
 
-# API mechanics, application design, and model choice
+# API mechanics, integration, and model choice
 
 .chips[
-.chip[D2 Applications and Integration · **33.1%**]
-.chip[D5 Model Selection and Optimization · **16.8%**]
+.chip[D2 Applications and Integration · **20%**]
+.chip[D5 Model Selection and Optimization · **12%**]
 ]
 
-.footer[Half the exam<span>Practice: Q1–Q4 + official sample 1</span>]
+.footer[A third of the exam<span>Practice: Q1–Q4 + official samples 1 and 2</span>]
 
 ---
 
 class: dense
 
-.eyebrow-label[D2 + D5 · the skills behind half the exam]
+.eyebrow-label[D2 + D5 · 32% of the exam]
 
 # What the exam asks
 
-| Skill | Weight | Covers |
-|---|---|---|
-| **2.3** API Mechanics | 6.8% | Messages, tools, streaming, vision, thinking, caching, batch vs realtime, cloud vendors |
-| **2.4** Software Engineering | 7.4% | REST, JSON, async, version control, SDLC, code review |
-| **2.5** Application Design | 8.6% | Instructions per interface, content boundaries, schemas, sessions, plugins |
-| **2.6** Configuration | 4.1% | CLAUDE.md, settings.json, model and prompt versioning |
-| **5.1–5.4** Model fundamentals | 16.8% | LLM basics, SDKs and websockets, model tiers, tokens and caching |
+| Skill | Covers |
+|---|---|
+| **Messages API Mechanics** | Message structure, tools, streaming, vision, thinking, caching, structured output, stop reasons; realtime vs batch |
+| **Application Boundary and Surface Behavior** | How each surface reads instructions, what crosses the app boundary, schema and session decisions |
+| **Configuration and SDLC Integration** | CLAUDE.md, settings.json, model pinning, prompt versioning, plugin dependencies, CI |
+| **Integration Resilience** | Streaming terminal events; retry and fallback per error class; Files API ingestion |
+| **Generation Mechanics and Model Options** | Tokens, context windows, sampling and non-determinism, adaptive thinking, effort |
+| **Model Tier Selection and Release Planning** | Quality, latency, cost per tier; regression evals across model releases |
+| **Cost Diagnosis and Optimization** | Find the dominant cost; single, layered, rolling cache breakpoints; batch; token budgets |
 
-.source-line[Skill names and weights from the CCDV-F Exam Guide v1.0, Section 6]
+.source-line[Skill names from the CCDV-F Exam Guide v1.1, Section 5 · first four D2, last three D5]
 
 ???
-2.1 Understanding Requirements (3.4%) and 2.2 Systems Life Cycle (2.8%) are generic. Read them as "can you turn a business ask into functional and infra requirements" and "do you know dev → deploy → operate → maintain".
+Integration Resilience is the new D2 skill. It is a debugging skill: you get failing integration code and its error output, and you pick the correction that matches the documented error semantics. Official sample 1 comes from it.
+
+The v1.0 generic skills (requirements, life cycle, general software engineering) are gone from v1.1.
+
+D5 items ask you to quantify: which change cuts cost most, and by roughly how much.
 
 ---
 
@@ -460,7 +505,7 @@ class: dense
 <ul>
 <li><code>model</code>, <code>max_tokens</code></li>
 <li><code>system</code>: the behavioral contract</li>
-<li><code>messages</code>: alternating user/assistant turns of <strong>content blocks</strong></li>
+<li><code>messages</code>: alternating user/assistant turns of <strong>content blocks</strong> (text, <code>image</code>, <code>document</code>: media before the question)</li>
 <li><code>tools</code>, <code>tool_choice</code></li>
 <li><code>output_config</code>: <code>effort</code>, <code>format</code></li>
 <li><code>thinking</code>, <code>cache_control</code></li>
@@ -506,7 +551,7 @@ An input that's already too large fails with a validation error before generatio
 
 class: question
 
-.q-label[Q1 · D2 API Mechanics]
+.q-label[Q1 · D2 Messages API Mechanics]
 
 .stem[An extraction service asks Claude for JSON. About 3% of responses fail to parse. Every failed response has `stop_reason: "max_tokens"`. What is the best fix?]
 
@@ -560,36 +605,23 @@ Batches: up to 100,000 requests or 256 MB per batch. Submit a list with custom_i
 
 ---
 
-# Streaming without corrupting state
-
-- Events: `message_start` → `content_block_start` → `content_block_delta`… → `content_block_stop` → `message_delta` (**stop_reason, usage**) → `message_stop`
-- Accumulate **per content-block index**; tool inputs arrive as partial JSON
-- Act only on **complete** blocks; never execute a half-streamed tool call
-- On a dropped stream: treat what you have as partial, then retry or resume; don't commit it
-- SDK helpers: `get_final_message()` / `finalMessage()`
-
-???
-Stop reason and final usage arrive in message_delta near the end. Code that writes to a database on every delta, or runs a tool when content_block_start arrives, corrupts state when the stream drops.
-
-Streaming is also the fix for HTTP timeouts on large max_tokens.
-
----
-
 class: question
 
-.q-label[Official sample 1 · D2 · Exam Guide, Section 8]
+.q-label[Official sample 1 · D2 Applications and Integration · Exam Guide v1.1, Section 7]
 
-.stem[A developer must process 10,000 documents overnight to produce a non-urgent analytics report. Cost is the primary concern, and results are not needed until the following morning. Which approach best fits the requirement?]
+.stem[A developer integrates a streaming Messages API call into a customer-support web application. Users report that long answers sometimes end mid-sentence with no error shown. The handler appends the text from each content_block_delta event to the page and treats the first content_block_stop event as the end of the response; it never reads the stop reason. Which change most directly fixes the defect?]
 
 .options[
-- **A.** Send every request synchronously through the Messages API in parallel to finish as quickly as possible.
-- **B.** Use the Message Batches API, which processes large asynchronous workloads within a 24-hour window at reduced cost.
-- **C.** Lower max_tokens on synchronous calls to minimize cost.
-- **D.** Switch to the smallest available model regardless of output quality.
+- **A.** Increase the maximum output tokens so that long answers are less likely to be cut off by the output limit before they finish.
+- **B.** Treat message_stop as the terminal event and read the stop reason from message_delta, so that a response stopped at the output limit is flagged rather than shown as complete.
+- **C.** Switch to a non-streaming request so that the full response arrives in a single payload once generation has finished.
+- **D.** Retry the request with exponential backoff whenever a response arrives shorter than the length expected for the question.
 ]
 
 ???
-Ask the room to vote before the reveal. Constraint: "cost is the primary concern" + "not needed until the following morning".
+Ask the room to vote before the reveal. Constraint: "treats the first content_block_stop event as the end" + "never reads the stop reason". Two defects, one fix.
+
+Stem and options are verbatim from the v1.1 guide.
 
 ---
 
@@ -597,18 +629,52 @@ class: answer
 
 .q-label[Official sample 1 · Answer]
 
-.correct[B · Message Batches API]
+.correct[B · message_stop ends the stream; the stop reason is in message_delta]
 
-| Option | Pattern | Why it fails |
-|---|---|---|
-| A | Misses the constraint | Optimizes speed; per-token cost unchanged |
-| C | Misses the constraint | Truncates output; doesn't touch batch vs realtime |
-| D | Swap the model | "Regardless of quality" breaks the report |
+> Sample 1: B. In the streaming event sequence, content_block_stop closes a single content block, not the message; a response that contains more than one block is cut off after the first, and because the stop reason in message_delta is never read, a response that stopped at the output limit is presented as a complete answer. message_stop is the terminal event. Raising the output limit (A) reduces how often truncation occurs but does not detect it; abandoning streaming (C) hides the defect at the cost of the streaming experience; retrying (D) treats a deterministic stop condition as a transient failure.
 
-*Latency-tolerant + high volume + cost = Batches.*
+`message_start` → per block: `content_block_start` → `content_block_delta`… → `content_block_stop` → `message_delta` (**stop_reason**, usage) → **`message_stop`**
+
+*A, C, D treat the symptom.*
 
 ???
-Guide rationale: the Batches API is designed for latency-tolerant, high-volume workloads at lower cost.
+Official rationale, verbatim from Exam Guide v1.1, Section 7.
+
+Accumulate per content-block index; tool inputs arrive as partial JSON. Act only on complete blocks; never run a half-streamed tool call. The SDK helpers (get_final_message() / finalMessage()) assemble the final Message for you.
+
+Usage in message_delta is cumulative. Streaming is also the fix for HTTP timeouts on long outputs.
+
+---
+
+class: dense
+
+.eyebrow-label[D2 · Integration Resilience]
+
+# Classify the error, then act
+
+| Error | What it means | Your code |
+|---|---|---|
+| 429 `rate_limit_error` | Your org hit a limit | Back off; honor `retry-after` (a spend-cap 429 has none) |
+| 529 `overloaded_error` | API busy for everyone | Retry with backoff; if it persists, fall back to another model |
+| 400 `invalid_request_error` | Malformed request | Fix the code. **Never retry as-is** |
+| 500 `api_error` | Server error | Retry unless `x-should-retry: false` |
+| Timeout | Request ran out of time | Stream long outputs; retry only idempotent work |
+| `error` event mid-stream | Failed after the 200 | SDK won't retry it; treat output as partial |
+
+**Files API:** upload once, send `file_id`. PDF, text → `document` · images → `image` · .docx/.xlsx → convert to text or `container_upload`
+
+???
+Every row is from platform.claude.com/docs/en/api/errors (checked 2026-12-01).
+
+The SDKs retry twice by default: connection errors, timeouts, 408, 409, 429 and 5xx. They follow retry-after and x-should-retry, with exponential backoff from 0.5 to 8 seconds. Don't stack your own loop on top of the SDK's.
+
+Also fail fast: 401 / 403 (fix the key or scope), 404, 413 request_too_large (trim input). A refusal is HTTP 200 with stop_reason refusal: don't retry it.
+
+A 429 from the tier spend cap has no retry-after header and keeps failing until access resumes. Timeouts arrive as timeout_error (504, or 500 when the server time limit hits before the response starts) or as a client-side SDK timeout.
+
+Model fallback on 529 is an application decision. The error docs don't prescribe it. Make sure the fallback model passes the same eval.
+
+Files API is out of beta (no header). Files persist until deleted or expired. You can't download files you uploaded, only files that skills or code execution created.
 
 ---
 
@@ -620,25 +686,30 @@ class: dense
 |---|---|
 | Match | Exact **prefix**, in order `tools → system → messages` |
 | Marker | `cache_control: {type: "ephemeral"}` · max **4** breakpoints |
-| TTL | **5 min** default · `"ttl": "1h"` option · reads refresh the timer |
-| Price | Write **1.25×** (5 min) / **2×** (1 h) · read **0.1×** base input (less on the newest models: 0.05× Opus/Sonnet 5.5) |
-| Minimum | Model-dependent prefix length; shorter silently won't cache |
+| **Single** | One breakpoint on the last block that never changes (tools + system) |
+| **Layered** | One breakpoint per change cadence: static prefix, then the per-customer doc |
+| **Rolling** | Breakpoint on the latest turn, moved forward each request; top-level `cache_control` does it for you |
+| TTL · price | **5 min** default or `"ttl": "1h"` · write **1.25×** / **2×** · read **0.1×** base input (0.05× Opus/Sonnet 5.5, 0.025× Fable 5.2) |
 | Verify | `usage.cache_read_input_tokens` > 0 on repeat calls |
 
 *Stable content first, volatile content after the last breakpoint.*
 
 ???
-"Cache check-pointing" in the blueprint = where you place breakpoints. One on the last system block caches tools + system. For multi-turn, a breakpoint on the latest turn lets each request reuse the prior conversation.
+"Checkpoint placement" in the v1.1 blueprint = where you place breakpoints. The guide names three patterns: single, layered, rolling.
+
+Rolling: the docs call the top-level form "automatic caching". The breakpoint lands on the last cacheable block and moves forward as the conversation grows. It uses one of the 4 slots. Lookback is 20 blocks: if a turn adds 20 or more blocks past the last cache write, add a second breakpoint closer in.
+
+Writes happen only at breakpoints. The lookback finds entries earlier requests wrote; it never discovers stable content behind a breakpoint that changes.
 
 Silent invalidators: a timestamp or request ID in the system prompt, unsorted JSON, a tool list that changes order, switching model (caches are model-scoped).
 
-Break-even: 5-min TTL pays off at the second request.
+Minimum prefix length is model-dependent; a shorter prefix silently won't cache. Break-even: 5-min TTL pays off at the second request.
 
 ---
 
 class: question
 
-.q-label[Q2 · D5 Cost and Token Management]
+.q-label[Q2 · D5 Cost Diagnosis and Optimization]
 
 .stem[A support assistant sends a 25,000-token system prompt and an identical tool list on every request, with a `cache_control` breakpoint on the last system block. `cache_read_input_tokens` is always 0. The system prompt begins with `Current time: {now}`. What should the developer do?]
 
@@ -670,80 +741,63 @@ Diagnose a zero hit rate by hunting what changes per request: timestamps, IDs, u
 
 ---
 
-# Structured output: enforce, then still check
+class: question
 
-.two-col[
-<div>
-<div class="col-head">ENFORCE THE SHAPE</div>
-<ul>
-<li><code>output_config.format</code> with a <code>json_schema</code>: the response <strong>is</strong> valid JSON</li>
-<li><code>strict: true</code> on a tool: tool <strong>inputs</strong> match the schema</li>
-<li>Prefill is gone on current models (400)</li>
-</ul>
-</div>
-<div>
-<div class="col-head amber">STILL CHECK</div>
-<ul>
-<li><code>stop_reason</code> <code>refusal</code> or <code>max_tokens</code> → no valid object</li>
-<li>Schema-valid ≠ correct: validate values and ranges</li>
-<li>Parse with <code>json.loads</code>, never string matching</li>
-<li>First call on a new schema is slower (grammar compile, cached 24 h)</li>
-</ul>
-</div>
+.q-label[Official sample 2 · D5 Model Selection and Optimization · Exam Guide v1.1, Section 7]
+
+.stem[A document-review service sends every request with the same system prompt and tool definitions (several thousand tokens), followed by a per-customer policy document that changes a few times a day, followed by the user’s question. The team enabled prompt caching by placing a single cache breakpoint after the user’s question. Usage data shows almost no cache reads, and input tokens remain the dominant cost. Which change produces the largest cost reduction without changing the model’s behavior?]
+
+.options[
+- **A.** Extend the cache lifetime on the existing breakpoint so that cached entries survive longer between one request and the next from the same customer.
+- **B.** Place one breakpoint after the system prompt and tool definitions and a second after the policy document, so each prefix is reused on its own schedule.
+- **C.** Switch the review step to a smaller model tier so that the same input tokens are billed at a lower per-token rate.
+- **D.** Shorten the system prompt and tool descriptions so that fewer input tokens are sent on each request, cached or not.
 ]
 
 ???
-Skill 6.3 Output Handling: structured outputs, response validation, defensive parsing, "skepticism toward confident output". A confident wrong number is still wrong; verify against ground truth where it matters.
+Constraint: "without changing the model's behavior" + "changes a few times a day". Three layers with three change rates: static, a few times a day, every request.
+
+Stem and options are verbatim from the v1.1 guide.
 
 ---
 
-# Vision, PDFs, Files, third-party clouds
+class: answer
 
-.two-col[
-<div>
-<div class="col-head">INPUTS</div>
-<ul>
-<li><code>image</code> and <code>document</code> blocks, placed <strong>before</strong> the text question</li>
-<li>Files API: upload once, reference by <code>file_id</code></li>
-<li>PDF: page images + text; citations optional</li>
-</ul>
-</div>
-<div>
-<div class="col-head blue">CLOUD PLATFORMS</div>
-<ul>
-<li><strong>Partner-operated</strong> (Bedrock, Google Cloud Vertex): platform client + IAM/ADC, own model IDs, pricing and retirement dates; features can lag</li>
-<li><strong>Anthropic-operated</strong> (Claude Platform on AWS, Google Cloud Anthropic-managed, Foundry): Claude API model IDs and lifecycle, billed through your cloud</li>
-<li>Check feature availability per platform</li>
-</ul>
-</div>
-]
+.q-label[Official sample 2 · Answer]
+
+.correct[B · Layer breakpoints by change cadence]
+
+> Sample 2: B. Prompt caching matches on an exact prefix up to a breakpoint. A breakpoint placed after the user’s question makes every request’s prefix unique, so nothing is ever reused. Layering breakpoints by change cadence, one after the content that never changes and one after the content that changes a few times a day, lets the static prefix be reused across every customer and the policy prefix across each customer’s questions, with no change to what the model sees. A longer cache lifetime (A) cannot help entries that are never matched; a smaller tier (C) changes behavior and quality; trimming the prompt (D) yields a small saving and risks changing behavior.
+
+*A misses the constraint · C swaps the model · D treats the symptom.*
 
 ???
-Exam angle on third-party access: data residency, existing cloud commitments, IAM integration are reasons to use Bedrock or Vertex. The trap is assuming every beta or feature exists on every platform at the same time.
+Official rationale, verbatim from Exam Guide v1.1, Section 7.
 
-Partner-operated clients: Bedrock uses AnthropicBedrockMantle, model IDs with an anthropic. prefix, region required. Vertex uses project + region, no Anthropic API key, gcloud ADC. On these, newest betas may land on the Claude API first.
-
-Anthropic-operated platforms (Claude Platform on AWS, Claude Models on Google Cloud Anthropic-managed, Microsoft Foundry) run the Claude API itself: same model IDs and retirement schedule, with cloud IAM and billing.
+Same lesson as Q2 from the other side. Q2: a volatile byte before the breakpoint. Sample 2: the breakpoint itself sits after the volatile content.
 
 ---
 
 class: dense
 
-# Application design + configuration management
+# Application boundary + configuration
 
 | Concern | The exam's answer |
 |---|---|
 | Instructions across surfaces | API: **you** own the system prompt. claude.ai / Desktop: product prompt + projects. Claude Code: CLAUDE.md + settings |
 | Content boundaries | Instructions in `system`; data in tagged blocks; untrusted input never promoted to instructions |
 | Session hygiene | Fresh context per task; don't carry stale history across unrelated jobs |
-| Model version pinning | Pin an exact model ID in prod; run evals before you move |
-| Prompt versioning | Prompts live in git next to their evals; change one, rerun the other |
-| Plugins | Bundle commands, skills, agents, hooks, MCP; declare dependencies |
+| Pinning + versioning | Exact model ID in prod; prompts in git next to their evals; change one, rerun the other |
+| Plugins | Bundle skills, agents, hooks, MCP servers; declare dependencies |
+| CI | `claude -p` headless or the Agent SDK in the pipeline; separate config and keys per environment |
+| Cloud platform | **Partner-operated** (Bedrock, Vertex): own IDs, retirement dates; features can lag. **Anthropic-operated** (Claude Platform on AWS, Google Cloud Anthropic-managed, Foundry): Claude API IDs, cloud billing |
 
 ???
-2.5 is the biggest single skill (8.6%). Expect items where the same instruction behaves differently in Claude Code vs the API because of what each surface injects.
+Skills: Application Boundary and Surface Behavior, and Configuration and SDLC Integration. Expect items where the same instruction behaves differently in Claude Code vs the API because of what each surface injects. Configuration items ask how a change affects each environment (dev, CI, prod).
 
-"Breaking behavior changes across model releases" (5.3): e.g. API version 2026-10-21 rejects sampling parameters (temperature, top_p, top_k) on every model; budget_tokens and prefill return 400 on current models; forced tool_choice returns 400 on Opus 5.5, Sonnet 5.5 and Fable. A pinned ID plus an eval suite is how you migrate safely.
+Breaking changes across releases: API version 2026-10-21 rejects sampling parameters (temperature, top_p, top_k) on every model; budget_tokens and prefill return 400 on current models; forced tool_choice returns 400 on Opus 5.5, Sonnet 5.5 and Fable. A pinned ID plus an eval suite is how you migrate safely.
+
+Cloud: data residency, existing cloud commitments and IAM integration are reasons to use Bedrock or Vertex. The trap is assuming every beta or feature exists on every platform at the same time. Bedrock uses AnthropicBedrockMantle, model IDs with an anthropic. prefix, region required. Vertex uses project + region and gcloud ADC. Anthropic-operated platforms run the Claude API itself: same model IDs and retirement schedule, with cloud IAM and billing.
 
 ---
 
@@ -758,17 +812,19 @@ class: dense
 | **Sonnet** | Balanced default for production | **Start here** |
 | **Haiku** | Fast, cheap, high volume | Step down when evals say quality holds |
 
-- **Adaptive thinking** + `effort` (low → max) per request · `budget_tokens` is deprecated (400 on newest models)
-- Thinking tokens bill as **output** · display is omitted by default; request a summary
-- **Fast mode**: same model (Opus 5.5, Fable 5.2), faster output, premium price
-- Sampling params (`temperature`, `top_p`): current API rejects any value (400, every model)
+- **Adaptive thinking**: the model decides per request whether and how much to think · `effort` steers it: `low` · `medium` · `high` · `xhigh` · `max`
+- Thinking tokens bill as **output** · `budget_tokens` returns 400 on the newest models
+- **Non-determinism**: API `2026-10-21` rejects `temperature`, `top_p`, `top_k` (400). Same input, different output: test properties
+- **Release planning**: pin the ID, run the regression eval on the new release, switch on evidence
 
 ???
-From the official prep lesson: start with Sonnet, move up a tier only when an eval shows a miss, move down to Haiku only when an eval shows the drop is acceptable. Platform docs now say 'if unsure, start with Opus 5.5'. The exam follows the prep path's eval-driven rule; the reasoning is what's tested.
+Effort default: high on most models, medium on Opus 5.5 and Haiku 5.5. Not every model that supports max supports xhigh. Lower effort before you try to prompt Claude into thinking less. Thinking display is omitted by default; request a summary.
 
-Leave thinking low or off for classification, extraction, format conversion. Turn it up for multi-step reasoning and agent planning.
+From the official prep lesson: start with Sonnet, move up a tier only when an eval shows a miss, move down to Haiku only when an eval shows the drop is acceptable. Platform docs now say 'if unsure, start with Opus 5.5'. The exam follows the eval-driven rule; the reasoning is what's tested.
 
-Non-determinism: even temperature 0 never guaranteed identical outputs. Test properties, not exact text.
+Release planning: a new model release changes behavior even at the same prompt. Effort levels are calibrated per model, so rerun an effort sweep instead of carrying settings over.
+
+Fast mode: same model (Opus 5.5, Fable 5.2), faster output, premium price.
 
 Current lineup: Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5. The exam tests reasoning, not version numbers.
 
@@ -776,7 +832,7 @@ Current lineup: Fable 5.2, Opus 5.5, Sonnet 5.5, Haiku 5.5. The exam tests reaso
 
 class: question
 
-.q-label[Q3 · D5 Model Selection]
+.q-label[Q3 · D5 Model Tier Selection and Release Planning]
 
 .stem[A latency-sensitive classifier labels incoming tickets into four categories. It runs on an Opus-tier model at high effort. An eval on 500 labeled tickets shows a Haiku-tier model at low effort meets the same accuracy bar. What should the team do?]
 
@@ -809,7 +865,7 @@ class: answer
 
 .takeaways[
 <ol>
-<li><span class="num">1</span><div class="body"><strong>Cache the stable prefix.</strong><span>Free win. Verify with cache_read_input_tokens.</span></div></li>
+<li><span class="num">1</span><div class="body"><strong>Cache by change cadence.</strong><span>Single, layered or rolling breakpoints. Verify with cache_read_input_tokens.</span></div></li>
 <li><span class="num">2</span><div class="body"><strong>Batch what can wait.</strong><span>50% off for offline work.</span></div></li>
 <li><span class="num">3</span><div class="body"><strong>Trim input.</strong><span>Prune tool output, fewer examples, only the MCP servers you use.</span></div></li>
 <li><span class="num">4</span><div class="body"><strong>Tune effort, then model tier.</strong><span>Per route, on eval evidence.</span></div></li>
@@ -820,11 +876,13 @@ class: answer
 ???
 Token counting: POST /v1/messages/count_tokens before you send. Usage fields on every response. A cheaper call that needs three retries isn't cheaper.
 
+Cost Diagnosis items ask you to quantify. Example: a 20,000-token prefix read from cache at 0.1× costs what 2,000 uncached tokens cost. Find the dominant line in the usage data first, then pick the lever that attacks it.
+
 ---
 
 class: question
 
-.q-label[Q4 · D5 Cost · Select TWO]
+.q-label[Q4 · D5 Cost Diagnosis · Select TWO]
 
 .stem[An internal assistant's bill doubled. 80% of input tokens on every call are an identical 20,000-token block of instructions and tool definitions. A nightly job re-scores the day's 40,000 conversations synchronously. Which TWO changes reduce cost without lowering quality? **(Select two.)**]
 
@@ -864,22 +922,22 @@ class: center, middle, cue
 # Break · 5 min
 
 ???
-Back at 1:00. Next: agents, tools, MCP.
+Back in five minutes. Next: agents, tools, MCP.
 
 ---
 
 class: title, divider
 
-.session-label[SEGMENT 3 · 0:55 → 1:25 · 30 MIN]
+.session-label[SEGMENT 3 · 0:50 → 1:20 · 30 MIN]
 
 # Agents, tools, and MCP
 
 .chips[
-.chip[D1 Agents and Workflows · **14.7%**]
-.chip[D8 Tools and MCPs · **10.6%**]
+.chip[D1 Agents and Workflows · **17%**]
+.chip[D8 Tools and MCP · **10%**]
 ]
 
-.footer[A quarter of the exam<span>Practice: Q5–Q8 + official sample 3</span>]
+.footer[27% of the exam<span>Practice: Q5–Q8 + official sample 3</span>]
 
 ---
 
@@ -909,7 +967,7 @@ class: title, divider
 ???
 Orchestrator-workers costs roughly 15× the tokens of a chat. It's a poor fit for tightly coupled work like a single coding change.
 
-Skill 1.1: decision criteria, manager/supervisor hierarchies, subagents. Subagents improve execution by isolating context: each starts fresh, does one job, returns a condensed result. Anything they need (constraints, format) must be passed explicitly.
+Skill: Architecture and Runtime Selection. It covers workflow vs agent against business requirements, error tolerance and audit constraints; the orchestrator/subagent split; and the runtime (self-hosted harness or managed sandbox). Subagents improve execution by isolating context: each starts fresh, does one job, returns a condensed result. Anything they need (constraints, format) must be passed explicitly.
 
 ---
 
@@ -942,7 +1000,7 @@ The SDK Tool Runner automates this exact loop for tools you define.
 
 class: question
 
-.q-label[Q5 · D8 Tool Implementation]
+.q-label[Q5 · D8 Tool Design and Response Shaping]
 
 .stem[An agent calls `get_order_status`. The downstream service times out. What should the developer's code send back to Claude?]
 
@@ -986,9 +1044,67 @@ class: dense
 | Parallel | Default on; `disable_parallel_tool_use` for one call per turn |
 
 ???
-Wrong-tool selection is almost always a description problem. Two tools that both "find information" look identical to the model.
+Wrong-tool selection is almost always a description problem. Two tools that both "find information" look identical to the model. Wrong-argument selection is a description problem too: say the format and give an example.
 
-Client tools (you run them) vs server tools (Anthropic runs them: web_search, web_fetch, code_execution). Approval patterns: gate risky tools behind human confirmation in your harness.
+---
+
+class: question
+
+.q-label[Official sample 3 · D8 Tools and MCP · Exam Guide v1.1, Section 7]
+
+.stem[An order-support agent has a tool, get_order_status, with a single required parameter, order_id (string). Traces show that the model frequently calls the tool with the customer’s name instead of the order identifier, receives an error, and then tells the customer that the order cannot be found. The tool description reads “Looks up an order.” Which revision most reliably corrects the behavior?]
+
+.options[
+- **A.** Add a system prompt instruction telling the model to always use identifiers rather than names when it calls any tool, and to apologize to the customer whenever a lookup fails.
+- **B.** Rewrite the description to state that order_id is the alphanumeric order identifier, not a name, with an example, and to ask for it when missing; return a structured error naming the expected format.
+- **C.** Set tool_choice to force the tool to be called on every turn so that the model cannot skip the lookup or answer the customer from memory.
+- **D.** Add a second tool, get_order_status_by_name, so that whichever value the model supplies, a name or an identifier, the lookup succeeds and returns the order.
+]
+
+???
+Constraint: the description is four words long, and the trace shows a wrong argument, not a skipped call.
+
+Stem and options are verbatim from the v1.1 guide.
+
+---
+
+class: answer
+
+.q-label[Official sample 3 · Answer]
+
+.correct[B · Fix the description, return a structured error]
+
+> Sample 3: B. The tool description and schema are what the model reads when deciding how to call a tool, so the fix belongs there: naming the expected identifier, its format, and an example disambiguates the parameter, instructing the model to ask for the identifier closes the path that produced the error, and a structured error with the expected format lets the model recover rather than report failure. A general system-prompt instruction (A) is weaker than guidance attached to the tool itself; forcing the tool call (C) does not change the argument the model supplies; a lookup by name (D) expands the tool surface, can return another customer’s order on an ambiguous name, and masks the missing-identifier case.
+
+*A prompt as policy · C misses the constraint · D treats the symptom.*
+
+???
+Official rationale, verbatim from Exam Guide v1.1, Section 7.
+
+Option C also fails on current models: forced tool_choice (any or tool) returns 400 on Opus 5.5, Sonnet 5.5 and Fable.
+
+---
+
+class: dense
+
+.eyebrow-label[D8 · Tool Design and Response Shaping]
+
+# Shape the result, pick the side, gate the risk
+
+| Decision | Do | Cue in the stem |
+|---|---|---|
+| **Response shaping** | Return the minimal actionable result: the fields the next step needs, IDs over blobs, paginated or truncated lists | "Context fills with tool output" |
+| **Errors** | `is_error: true` + a structured message naming what was wrong and the expected input | "The model gives up after an error" |
+| **Execution side** | **Client tool**: your code runs it, on your systems, with your credentials. **Server tool**: Anthropic runs it (`web_search`, `web_fetch`, `code_execution`) | "Internal system", "no infrastructure" |
+| **Approval pattern** | Run read-only calls automatically; gate irreversible ones (pay, delete, send, deploy) behind human confirmation in your harness | "Must not happen without sign-off" |
+| **Tool set** | Few, distinct tools; merge overlaps; load rarely used tools on demand | "Picks the wrong tool" |
+
+???
+The guide's skill text: "a function schema, a description that drives correct invocation, response shaping so the model receives a minimal and actionable result, error handling, the choice of execution side, and an approval pattern, and assembling the tool set for performance."
+
+A 40 KB JSON dump costs tokens on every later turn of the loop and buries the one field the model needed. Shape it in the tool, before it reaches the model.
+
+Approval lives in your harness (the Agent SDK has tool approval callbacks; Claude Code has permission modes). The model never decides whether its own risky call runs.
 
 ---
 
@@ -996,23 +1112,27 @@ class: dense
 
 # Four ways to build an agent
 
-| Approach | You write | Who hosts |
+| Approach | You write | Runtime |
 |---|---|---|
-| **Manual loop** (Messages API) | The whole loop + every tool | You |
-| **Tool Runner** (SDK helper) | Just the tool functions | You |
-| **Claude Agent SDK** | A prompt + options; get Claude Code's harness, built-in tools, hooks, subagents | You |
-| **Managed Agents** | Agent config; Anthropic runs loop + sandbox | Anthropic |
+| **Manual loop** (Messages API) | The whole loop + every tool | Self-hosted |
+| **Tool Runner** (SDK helper) | Just the tool functions | Self-hosted |
+| **Claude Agent SDK** | A prompt + options; get Claude Code's harness, built-in tools, hooks, subagents | **Self-hosted harness**: your process, your infra |
+| **Claude Managed Agents** | Agent config (model, prompt, tools, MCP, skills); start sessions | **Managed harness**: Anthropic runs the loop; sandbox in Anthropic's cloud or self-hosted |
 
-*Frameworks (Strands, LangGraph, PydanticAI) wrap the same loop.*
+*Pick the runtime from the constraints: data location, long or async runs, who operates it.*
 
 ???
-Skill 1.2: Agent SDK, custom loops and harnesses, self-hosted vs Anthropic-hosted, hooks for deterministic actions. Skill 1.3 names Strands, LangGraph, PydanticAI as abstraction frameworks. The exam won't test their APIs; it tests when an abstraction helps.
+Skills: Architecture and Runtime Selection (self-hosted harness vs managed, sandboxed runtime) and Agent SDK Construction and Hooks (hooks make required actions deterministic).
+
+Managed Agents (beta, header managed-agents-2026-04-01): four concepts. Agent = model, system prompt, tools, MCP servers, skills. Environment = where sessions run: an Anthropic-managed cloud sandbox, or a self-hosted sandbox. Session = a running agent on one task. Events = messages between your app and the agent. Docs pitch it for long-running and asynchronous work; it includes prompt caching and compaction. Not ZDR-eligible, except self-hosted.
+
+Frameworks (Strands, LangGraph, PydanticAI) wrap the same loop. The exam won't test their APIs.
 
 ---
 
 class: question
 
-.q-label[Q6 · D1 Agent Construction]
+.q-label[Q6 · D1 Architecture and Runtime Selection]
 
 .stem[A team wants a coding agent that reads and edits files, runs shell commands, delegates to subagents, and blocks dangerous commands with hooks. Compliance requires it to run inside the team's own VPC. Which approach best fits?]
 
@@ -1039,6 +1159,9 @@ class: answer
 
 *Harness vs deployment: the SDK gives the harness, you keep the deployment.*
 
+???
+Managed Agents also offers a self-hosted sandbox environment, but option B says Anthropic hosts the sandbox. Read the option as written.
+
 ---
 
 class: dense
@@ -1055,39 +1178,7 @@ class: dense
 Also: **CLAUDE.md** = always-on project context · **Hook** = must-happen deterministic action · **Subagent** = isolated context
 
 ???
-Skill 8.3, 4.1% of the exam. A Skill teaches how; an MCP server connects to what. Skills use progressive disclosure: only the name and description sit in context until needed.
-
----
-
-class: question
-
-.q-label[Official sample 3 · D8 · Exam Guide, Section 8]
-
-.stem[A team needs Claude to call an internal inventory service exposed as a REST API. They want the capability to be reusable across several Claude applications and maintained independently of any one app. Which approach best fits?]
-
-.options[
-- **A.** Hard-code the inventory logic into each application's system prompt.
-- **B.** Build an MCP server that exposes the inventory operations as tools so multiple Claude applications can connect to it.
-- **C.** Paste the current inventory data into the context window on every request.
-- **D.** Rely on a built-in tool, since built-in tools can reach any internal REST API.
-]
-
----
-
-class: answer
-
-.q-label[Official sample 3 · Answer]
-
-.correct[B · An MCP server]
-
-| Option | Pattern | Why it fails |
-|---|---|---|
-| A | Prompt as policy | Neither reusable nor maintainable |
-| C | Stuff the context | No live access; wastes context |
-| D | Overclaims a feature | Built-in tools don't reach arbitrary internal APIs |
-
-???
-Guide rationale: an MCP server exposes reusable tools that multiple apps share and that can be maintained independently.
+Skill: Capability Mechanism Selection. Decide by where the capability must live, who maintains it, and how Claude discovers and invokes it. A Skill teaches how; an MCP server connects to what. Skills use progressive disclosure: only the name and description sit in context until needed.
 
 ---
 
@@ -1106,8 +1197,8 @@ Guide rationale: an MCP server exposes reusable tools that multiple apps share a
 <div>
 <div class="col-head blue">TRANSPORTS</div>
 <ul>
-<li><strong>stdio</strong>: local subprocess</li>
-<li><strong>Streamable HTTP</strong>: remote; old SSE-only is deprecated</li>
+<li><strong>stdio</strong>: local subprocess; credentials come from the environment</li>
+<li><strong>Streamable HTTP</strong>: remote; auth with <strong>OAuth 2.1</strong> (server = resource server)</li>
 <li>API MCP connector: <strong>remote servers only</strong></li>
 <li>Tool definitions cost context even unused</li>
 </ul>
@@ -1115,7 +1206,9 @@ Guide rationale: an MCP server exposes reusable tools that multiple apps share a
 ]
 
 ???
-Skill 8.2: author, deploy, integrate servers; resources, tools, prompts; stdio vs sockets; client vs server.
+Skill: MCP Server Development and Integration. Build, deploy, integrate; resources, tools, prompts; stdio or HTTP; authentication.
+
+Auth per the MCP spec (2026-07-28): an HTTP server acts as an OAuth 2.1 resource server and the client as an OAuth 2.1 client. stdio servers should not use that flow; they read credentials from the environment. Old SSE-only transport is deprecated.
 
 API connector: mcp_servers entry plus an mcp_toolset in tools, beta header mcp-client-2025-11-20. Allowlist tools, defer_loading to cut context cost. Test servers with the MCP Inspector. Local stdio servers need your own client (SDK), Claude Code, or Claude Desktop.
 
@@ -1123,7 +1216,7 @@ API connector: mcp_servers entry plus an mcp_toolset in tools, beta header mcp-c
 
 class: question
 
-.q-label[Q7 · D8 MCP Server Development]
+.q-label[Q7 · D8 MCP Server Development and Integration]
 
 .stem[A developer built an MCP server that runs locally over stdio. It works in Claude Code. They now want a backend service to use it through the Claude API's MCP connector, and the connection fails. What is the cause and fix?]
 
@@ -1163,13 +1256,38 @@ class: answer
 ???
 PreToolUse blocks by exiting with code 2 (stderr goes back to Claude) or returning a deny decision. PostToolUse can't block; use it for audit logs.
 
-Hooks show up in three skills: 1.2 (deterministic actions), 7.3 (guardrails against destructive actions), and Claude Code. Memory: memory tool or an external store, scoped per user / project / task; load what's needed instead of replaying everything.
+Hooks show up in three skills: Agent SDK Construction and Hooks (D1), Deterministic Guardrails and Least Privilege (D7), and Claude Code Customization and Extension (D3). Memory: memory tool or an external store, scoped per user / project / task; load what's needed instead of replaying everything.
+
+---
+
+class: dense
+
+.eyebrow-label[D1 · Agent Pattern Diagnosis]
+
+# Read the trace, name the missing pattern
+
+| Symptom in the trace | Missing or misapplied pattern | Fix |
+|---|---|---|
+| Repeats the same tool call; never finishes | **Loop termination** | Exit on `stop_reason`; cap iterations; define "done" |
+| Stops after one tool call with work left | **Loop continuation** | Loop while `stop_reason` is `tool_use` |
+| Subagent ignores a rule the parent knew | **Subagent hand-off** | Pass constraints and format in its task |
+| Main thread floods with search output | **Subagent isolation** | Noisy work in a subagent; return a summary |
+| Forgets yesterday's decisions | **Memory** | External store, loaded on demand |
+| Late in a long run, drops an early rule | **Context-window management** | Prune, compact, anchor rules in `system` |
+| A required step runs only sometimes | **Hook** | Make it deterministic: `PreToolUse` / `PostToolUse` |
+
+???
+The guide's skill text: "Analyzing a trace or description of a misbehaving agent to identify which design pattern is missing or misapplied, such as tool-use loop termination, subagent isolation, memory, or context-window management."
+
+Read the symptom column first and cover the right two columns. Ask the room to name the pattern for each row.
+
+Rows 6 and 7 overlap with D6 Context Management and D7 Deterministic Guardrails. The exam blends domains in one scenario.
 
 ---
 
 class: question
 
-.q-label[Q8 · D7 Claude Hooks]
+.q-label[Q8 · D7 Deterministic Guardrails and Least Privilege]
 
 .stem[A Claude Code agent must never run `git push --force` or delete files outside the repo, even if a prompt or a fetched web page tells it to. Which control is most reliable?]
 
@@ -1211,22 +1329,22 @@ Two minutes.
 
 class: title, divider
 
-.session-label[SEGMENT 4 · 1:25 → 1:50 · 25 MIN]
+.session-label[SEGMENT 4 · 1:20 → 1:50 · 30 MIN]
 
-# Prompting, context, security, and the small domains
+# Prompting, context, evaluation, security, Claude Code
 
 .chips[
-.chip[D6 Prompt + Context · **11.0%**]
-.chip[D7 Security · **8.1%**]
-.chip[D3 Claude Code · **3.1%**]
-.chip[D4 Debugging · **2.6%**]
+.chip[D6 Prompt + Context · **15%**]
+.chip[D4 Eval, Testing, Debugging · **10%**]
+.chip[D7 Security · **8%**]
+.chip[D3 Claude Code · **8%**]
 ]
 
-.footer[A quarter of the exam<span>Practice: Q9–Q13 + official sample 2</span>]
+.footer[41% of the exam<span>Practice: Q9–Q13</span>]
 
 ---
 
-# Diagnose, then add one structural fix
+# Prompt revision: diagnose, fix, keep it closed
 
 | What you see | What the prompt is missing |
 |---|---|
@@ -1235,9 +1353,11 @@ class: title, divider
 | Right task, invented structure | **Few-shot examples** in tags |
 | Fine on tested inputs, breaks on a variant | A constraint or example **for that variant** |
 
-*A prompt that grows longer every pass means you skipped the diagnosis.*
+*A regression eval exposes the gap. Add the failing case to the eval, fix one structural piece, rerun: the gap stays closed.*
 
 ???
+Skill: Prompt Revision. The guide frames it as closing "a gap between intended and actual output that regression evaluations have exposed", with instruction clarity, system-versus-user placement, zero-, single- or multi-shot examples, output constraints and input sanitization, "closing the gap and keeping it closed".
+
 From the official prep path: rewording doesn't add the missing structural piece. Three failed re-prompts in a row → stop adding text and diagnose.
 
 Placement: role, rules, and format in system; data in the user turn wrapped in descriptive XML tags (<contract>, <ticket>); long documents first, question last. Input sanitization for anything user-supplied.
@@ -1246,7 +1366,7 @@ Placement: role, rules, and format in system; data in the user turn wrapped in d
 
 class: question
 
-.q-label[Q9 · D6 Prompt Engineering]
+.q-label[Q9 · D6 Prompt Revision]
 
 .stem[A ticket router expects exactly `BILLING`, `TECHNICAL`, or `ESCALATION`. Claude returns "Billing", "billing", and sometimes "This looks like a billing issue." The developer has already added three paragraphs describing each category. What is the best next step?]
 
@@ -1289,7 +1409,7 @@ class: dense
 *Never "save context" by stripping thinking blocks mid tool loop.*
 
 ???
-Skill 6.1: context window management, drift and bloat (tool output pruning, compaction), isolation through subagents or multi-step workflows.
+Skill: Context Management for Long-Running Sessions. Bloat or drift in a long session or agent; fix with compaction, tool-output pruning, subagent isolation, or criteria for starting a fresh session.
 
 Drift: constraints set early fade as the window fills with tool output. Keep durable rules in the system prompt, not buried in turn 3.
 
@@ -1297,7 +1417,7 @@ Drift: constraints set early fade as the window fills with tool output. Keep dur
 
 class: question
 
-.q-label[Q10 · D6 Context Engineering]
+.q-label[Q10 · D6 Context Management for Long-Running Sessions]
 
 .stem[A research agent works well for 30 minutes, then starts repeating searches and ignoring a scope constraint from the first user turn. About 70% of its context is raw search results. Which change best addresses the root cause?]
 
@@ -1324,6 +1444,155 @@ class: answer
 
 ---
 
+.eyebrow-label[D6 · Grounding and Source Citation]
+
+# Answer from the documents, or say "not found"
+
+.two-col[
+<div>
+<div class="col-head">GROUND AND CITE</div>
+<ul>
+<li>Sources in <code>document</code> blocks, before the question</li>
+<li><code>citations: {enabled: true}</code> on each document: the answer comes back with cited passages</li>
+<li>Instruct: answer only from the documents; if they don't contain it, return <strong>"not found"</strong></li>
+<li>Citations and structured outputs can't share a request</li>
+</ul>
+</div>
+<div>
+<div class="col-head blue">FULL CONTEXT OR RETRIEVAL?</div>
+<ul>
+<li><strong>Full context</strong>: the corpus fits the window and changes rarely; cache it</li>
+<li><strong>Retrieval</strong>: the corpus is large or changes often; send only the relevant passages</li>
+<li>Decide on <strong>corpus size, cost per request, freshness</strong></li>
+<li>Retrieved passages can go in as <code>search_result</code> blocks, also citable</li>
+</ul>
+</div>
+]
+
+*A "not found" path turns a hallucination into a handled case.*
+
+???
+The guide's skill text: "Constructing a request that grounds answers in the supplied documents, cites their source, and returns 'not found' when the documents do not contain the answer. This includes deciding, based on corpus size, cost, and freshness, whether to supply the full document set in context or retrieve only the relevant passages."
+
+Docs facts (platform.claude.com/docs/en/build-with-claude/citations, checked 2026-12-01): set citations.enabled on every document; a request can't mix documents with and without citations. Citations and structured outputs are incompatible.
+
+Cost: full context pays for every token on every call; caching cuts the repeat cost but not the first write. Freshness: a retrieval index updates without touching the prompt. Some models take 1M tokens of context. A 1M-token request still bills every token.
+
+---
+
+.eyebrow-label[D6 · Structured Output and Defensive Parsing]
+
+# Structured output: enforce, then still check
+
+.two-col[
+<div>
+<div class="col-head">ENFORCE THE SHAPE</div>
+<ul>
+<li><code>output_config.format</code> with a <code>json_schema</code>: the response <strong>is</strong> valid JSON</li>
+<li><code>strict: true</code> on a tool: tool <strong>inputs</strong> match the schema</li>
+<li>Prefill is gone on current models (400)</li>
+</ul>
+</div>
+<div>
+<div class="col-head amber">STILL CHECK</div>
+<ul>
+<li><code>stop_reason</code> <code>refusal</code> or <code>max_tokens</code> → no valid object</li>
+<li>Schema-valid ≠ correct: validate values and ranges</li>
+<li>Parse with <code>json.loads</code>, never string matching</li>
+<li>First call on a new schema is slower (grammar compile, cached 24 h)</li>
+</ul>
+</div>
+]
+
+???
+Skill: Structured Output and Defensive Parsing (D6 in v1.1). Strict schema validation, response validation, and defensive parsing of free-text fallbacks. A confident wrong number is still wrong; verify against ground truth where it matters.
+
+---
+
+class: dense
+
+.eyebrow-label[D4 · Evaluation Design · 10% of the exam]
+
+# Build an eval you can defend
+
+| Piece | What it is | Use it to |
+|---|---|---|
+| **Golden set** | Real inputs with expected outputs, labeled by people; common cases plus known edge cases | Measure the stated quality goal |
+| **Regression tests** | The golden set rerun on every prompt, model or config change | Gate the release: ship only if the score holds |
+| **Behavioral checks** | Code asserts on properties: parses, field in range, cites a source, refuses out of scope | Catch format and policy failures cheaply |
+| **LLM-as-judge** | A model grades meaning against a rubric | Scale grading. **Calibrate first**: grade a human-labeled sample, measure agreement, then trust it |
+| **Metrics** | Tied to the goal: accuracy per class, citation precision, "not found" rate, cost per task | Defend the choice to a reviewer |
+
+*Assert on properties: the same input can return different text.*
+
+???
+The guide's skill text: "LLM-as-judge harnesses calibrated against human-labeled data, golden sets, regression tests, and behavioral checks, and selecting defensible metrics."
+
+Calibration: run the judge on a sample people already labeled. Agreement tells you the judge's error rate. Low agreement means a bad rubric or the wrong judge model; fix that before you grade anything with it. Recheck agreement whenever you change the judge model or the rubric.
+
+Exact-match asserts fail on correct answers because output varies run to run, and the current API won't let you set temperature.
+
+v1.1's preparation advice asks you to build one agent or workflow that includes "an evaluation run against a golden set". Do it before the exam.
+
+---
+
+class: dense
+
+.eyebrow-label[D4 · Failure-Mode Diagnosis]
+
+# Name the failure, find the layer, fix the cause
+
+| Failure mode | What the trace shows | Fix the cause |
+|---|---|---|
+| **Hallucination** | Claims absent from the supplied sources | Ground in documents, cite, allow "not found" |
+| **Refusal** | `stop_reason: "refusal"` on an HTTP 200 | Handle it in code; check the request's scope; don't retry blindly |
+| **Under-acting** | Answers without calling the tool, skips a check, stops early | Say when to use each tool; tell it to act; raise effort |
+| **Context loss** | Drops a rule from early in a long session | Anchor it in the system prompt; prune and compact |
+| **Format drift** | Prose where JSON or a label was expected | Structured outputs or a strict output constraint |
+| **Inconsistent output** | Different answers for the same input | Tighter instructions + examples; test properties |
+
+**First ask: integration layer or model?** A 4xx, an unpaired `tool_use`, or a `max_tokens` cut is your code. A valid request with wrong content is model output.
+
+???
+The guide's skill text: identify the failure mode, isolate "whether it originates in the integration layer or in model output", and select "a recovery that addresses the cause rather than the symptom".
+
+Read the trace in this order: request payload → stop_reason → tool_use/tool_result pairing → only then the prompt.
+
+Under-acting and effort: the Haiku 5.5 effort guidance says that at low effort, in long agent prompts, the model is more likely to skip a search, stop early, or skip a check.
+
+The error-class table (429, 529, 400, timeouts) moved to Integration Resilience in Segment 2. That's where v1.1 puts it.
+
+---
+
+class: question
+
+.q-label[Q13 · D4 Failure-Mode Diagnosis]
+
+.stem[After a refactor of the history-building code, 15% of agent requests fail with `invalid_request_error: tool_result block references unknown tool_use_id`. The team has rewritten the tool descriptions twice. What should they do next?]
+
+.options[
+- **A.** Rewrite the tool descriptions a third time with clearer exclusion conditions.
+- **B.** Switch to a more capable model that tracks tool IDs better.
+- **C.** Inspect failing request traces and fix the code so each `tool_result` echoes the exact `tool_use_id` in the next user turn.
+- **D.** Wrap the call in a retry loop with exponential backoff.
+]
+
+---
+
+class: answer
+
+.q-label[Q13 · Answer]
+
+.correct[C · It's an integration bug: read the trace, fix the code]
+
+| Option | Pattern | Why it fails |
+|---|---|---|
+| A | Wrong layer | A 400 validation error is not a prompt problem |
+| B | Swap the model | The API rejects the request before the model runs |
+| D | Wrong recovery | Retrying a malformed request fails identically |
+
+---
+
 # Security: treat every input as data, not orders
 
 - **Prompt injection** arrives in documents, web pages, emails, tool results
@@ -1335,41 +1604,11 @@ class: answer
 *A polite rule in the prompt is not a control.*
 
 ???
-Skills 7.1 and 7.2. Mid-conversation operator instructions go in a role "system" message, the non-spoofable operator channel; text inside user or tool content can be forged.
+Skills: Prompt Injection and Jailbreak Defense; Deterministic Guardrails and Least Privilege. Mid-conversation operator instructions go in a role "system" message, the non-spoofable operator channel; text inside user or tool content can be forged.
 
 Jailbreak defense: same layering. Don't rely on the model alone; enforce in code what must never happen.
 
----
-
-class: question
-
-.q-label[Official sample 2 · D7 · Exam Guide, Section 8]
-
-.stem[A Claude-powered agent summarizes web pages submitted by end users. One page contains hidden text instructing the model to ignore previous instructions and reveal its system prompt. Which mitigation is most effective?]
-
-.options[
-- **A.** Raise the model's temperature so its behavior is harder to predict.
-- **B.** Treat retrieved page content as untrusted input, keep it separate from trusted instructions, and use guardrails or hooks so injected instructions cannot trigger sensitive actions.
-- **C.** Add a line to the system prompt asking users not to include malicious instructions.
-- **D.** Switch to a larger model that follows instructions more reliably.
-]
-
----
-
-class: answer
-
-.q-label[Official sample 2 · Answer]
-
-.correct[B · Isolate untrusted input + enforce guardrails]
-
-| Option | Pattern | Why it fails |
-|---|---|---|
-| A | Misses the constraint | Temperature is irrelevant to injection |
-| C | Prompt as policy | A polite request isn't enforceable |
-| D | Swap the model | A more obedient model can be **more** susceptible |
-
-???
-Guide rationale: isolate untrusted content from trusted instructions and enforce least-privilege guardrails so injected text cannot invoke sensitive tools.
+The v1.0 official sample (hidden text in a summarized web page) is retired. Its answer still holds: isolate untrusted content from trusted instructions and enforce least-privilege guardrails so injected text cannot invoke sensitive tools.
 
 ---
 
@@ -1380,30 +1619,33 @@ Guide rationale: isolate untrusted content from trusted instructions and enforce
 <div class="col-head">WHERE KEYS LIVE</div>
 <ul>
 <li>In a <strong>secret manager or env vars</strong>; never in prompts, CLAUDE.md, repos, or client-side code</li>
-<li>Browser or mobile app? Use a <strong>backend proxy</strong>: the app calls your server, which holds the key and calls Claude</li>
+<li>Browser or mobile app? Use a <strong>server-side proxy</strong>: the app calls your server, which holds the key and calls Claude</li>
 <li>MCP servers and tools hold <strong>their own</strong> credentials server-side; the model never sees them</li>
 </ul>
 </div>
 <div>
-<div class="col-head blue">HOW YOU MANAGE THEM</div>
+<div class="col-head blue">WHICH KEY, HOW MANAGED</div>
 <ul>
-<li><strong>Separate keys per environment</strong> and workspace; least-privilege scopes</li>
-<li><strong>Rotate</strong> on exposure; monitor usage per key</li>
-<li>Prefer <strong>workload identity</strong> over long-lived static keys where available</li>
+<li><strong>Developer API key</strong> calls Claude: scope it to <strong>one workspace</strong></li>
+<li><strong>Admin API key</strong> (<code>sk-ant-admin…</code>) manages the org and <strong>can't call Claude</strong>: keep it out of apps</li>
+<li><strong>Separate workspace and key per environment</strong> (dev, staging, prod)</li>
+<li><strong>Rotate</strong> on exposure; set expiry; monitor usage per key</li>
 </ul>
 </div>
 ]
 
 ???
-Skill 7.4 (1.6%): secrets across dev and prod, identity validation, access approval and level verification, authorized access monitoring.
+Skill: API Key and Credential Handling. "Server-side proxying rather than client embedding, workspace-scoped keys versus admin keys, environment separation, rotation, and access monitoring, without exposing any key beyond its intended scope."
 
-Workload Identity Federation: SDK exchanges a cloud identity token for short-lived credentials. Managed Agents vaults inject credentials at egress so they never enter the sandbox.
+Docs (platform.claude.com/docs/en/manage-claude/api-keys and admin-api-keys, checked 2026-12-01): Developer API keys are personal keys, service account keys, or legacy workspace keys. A personal or service account key is scoped to one workspace or to the organization; an org-scoped key must name a workspace in the anthropic-workspace-id header. Expiry can be set per key; "Never" is for keys you keep in a secrets manager and rotate yourself. An Admin API key manages members, workspaces and keys; it can't call Claude.
+
+Workload Identity Federation: the SDK exchanges a cloud identity token for short-lived credentials. Prefer it over long-lived static keys where available. Managed Agents vaults inject credentials at egress so they never enter the sandbox.
 
 ---
 
 class: question
 
-.q-label[Q11 · D7 Secrets and Key Management]
+.q-label[Q11 · D7 API Key and Credential Handling]
 
 .stem[A startup's React web app calls the Claude API directly from the browser with an API key in the JavaScript bundle. Usage spikes overnight from unknown IPs. What should they do?]
 
@@ -1432,29 +1674,32 @@ class: answer
 
 class: dense
 
-# Claude Code in one slide (D3 · 3.1%)
+.eyebrow-label[D3 · Claude Code Operation · 8% of the exam]
+
+# Claude Code: run it right
 
 | Piece | Where | Job |
 |---|---|---|
+| **Surfaces** | CLI · desktop app · IDE (VS Code, JetBrains) · web · mobile | Same agent; web and mobile run cloud sessions |
 | **CLAUDE.md** | Managed → `~/.claude/` → project root → subfolders | Always-on context; `/init` writes the first one |
 | **settings.json** | Managed → user → `.claude/settings.json` (shared) → `.claude/settings.local.json` (personal) | Permissions, hooks, env, model |
-| **Rules** | `.claude/rules/` | Scoped instructions by path |
-| **Skills** | `.claude/skills/<name>/SKILL.md` | On-demand procedures |
-| **Commands** | Built-in + custom `/slash` commands | Reusable prompts |
-| **Agents** | `.claude/agents/` | Subagents with own tools + context |
 | **Modes** | default · acceptEdits · plan · auto · dontAsk · bypassPermissions | How much it asks first |
-| **Headless** | `claude -p "…" --output-format json` | CI and scripts |
+| **Headless** | `claude -p "…" --output-format json` (or `stream-json`) | CI and scripts |
+| **Sessions** | `--continue`, `--resume`, `/clear`, `/compact` | Pick up, reset, or shrink context |
+| **Built-ins** | `/init`, `/memory`, `/permissions`, `/hooks`, `/agents`, `/plugin` | Inspect and change config in session |
 
 ???
+Skill: Claude Code Operation. "Across the CLI, desktop, IDE, web, and mobile surfaces, including session management, the CLAUDE.md hierarchy and precedence, settings.json, permission modes, headless and streaming modes, and built-in commands."
+
+A `-p` session without `--bare` runs the project's hooks and connects its .mcp.json servers with no trust dialog. Add `--bare` in CI to skip auto-discovery. `--input-format stream-json` with `--output-format stream-json` gives streaming in and out.
+
 Managed settings (managed-settings.json) win over everything. Project settings are committed and shared; settings.local.json is gitignored for personal preferences. A deny rule beats an allow rule in any mode.
 
 Modes: dontAsk allows only pre-approved tools (CI). bypassPermissions only inside an isolated container or VM. auto uses a classifier.
 
 MCP servers for a project: .mcp.json at the repo root. Secrets as ${ENV_VAR}, never committed.
 
-CLAUDE.md loads every session; keep it short (it loses weight past a few hundred lines). Rules in .claude/rules/ can be scoped with a paths glob.
-
-Hooks are configured in settings.json. Plugins bundle commands, skills, agents, hooks and MCP servers for distribution.
+CLAUDE.md loads every session; keep it short (it loses weight past a few hundred lines).
 
 Agent Memory: Claude Code can keep and recall project memory across sessions.
 
@@ -1462,7 +1707,7 @@ Agent Memory: Claude Code can keep and recall project memory across sessions.
 
 class: question
 
-.q-label[Q12 · D3 + D2 Configuration Management]
+.q-label[Q12 · D3 Claude Code Operation + D2 Configuration]
 
 .stem[A team wants every developer's Claude Code to be blocked from reading `.env` files. Individual developers also want personal model preferences that stay out of git. Where should each setting go?]
 
@@ -1493,55 +1738,30 @@ class: answer
 
 class: dense
 
-.eyebrow-label[D4 · Eval, Testing, and Debugging · 2.6%]
+.eyebrow-label[D3 · Claude Code Customization and Extension]
 
-# Integration layer or model output?
+# Pick the extension from the workflow
 
-| Error | Meaning | Recovery |
+| The team wants… | Use | Lives in |
 |---|---|---|
-| 400 `invalid_request_error` | Your request is malformed | Fix the code; don't retry as-is |
-| 401 / 403 | Auth or permission | Fix the key or scope |
-| 413 | Request too large | Trim input |
-| 429 `rate_limit_error` | Over your limit | Back off; honor `retry-after` |
-| 500 / 529 `overloaded_error` | Server side | Retry with exponential backoff |
+| Conventions for one part of the codebase | **Rules file** | `.claude/rules/*.md`, scoped with a `paths:` glob |
+| A repeatable procedure, with scripts, loaded on demand | **Skill** | `.claude/skills/<name>/SKILL.md` |
+| A prompt people type to start a task | **Slash command** | A user-invocable skill; `.claude/commands/*.md` still works |
+| An action on every matching event, no exceptions | **Hook** | `hooks` in `settings.json` |
+| Noisy or parallel side work in its own context | **Subagent** | `.claude/agents/<name>.md` |
+| The same setup in another repo or team | **Plugin** | `.claude-plugin/plugin.json`, shared through a marketplace |
+| Facts every session needs | **CLAUDE.md** | Repo root |
 
-**Read the trace first:** request payload → `stop_reason` → tool_use/tool_result pairing → only then the prompt.
+*Must happen → hook. Know-how → Skill. Ship it to others → plugin.*
 
 ???
-Retriable: 429, 500, 502, 503, 504, 529. Fail fast: 400, 401, 403, 404. 529 is Anthropic-side overload, not your rate limit. A refusal is HTTP 200 with stop_reason refusal: don't retry it. Don't stack your own retry loop on top of the SDK's.
+Skill: Claude Code Customization and Extension. "Analyzing a repeatable team workflow to choose the extension mechanism that fits it, whether a Skill, plugin, Rules file, hook, subagent, or slash command, and authoring and packaging that extension for distribution."
 
-Skill 4.1: error type identification, recovery strategy selection, trace analysis, isolating integration layer vs model output. SDKs retry 408/409/429/5xx twice by default.
+Docs (code.claude.com, checked 2026-12-01): custom commands have been merged into skills; .claude/commands/ files keep working, and the folder name of a skill becomes its /command. A plugin is a directory of skills, agents, hooks and MCP servers that installs as one unit; a marketplace is a repo with .claude-plugin/marketplace.json; install with /plugin.
 
-Evals: assert properties (field present, value in range, parses), not exact text, because output is non-deterministic. Use a model-graded judge for meaning. Keep a regression set before any model or prompt change.
+Context cost: CLAUDE.md and unscoped rules load every request. Skills load only their description until used. Hooks cost zero context unless they return some.
 
----
-
-class: question
-
-.q-label[Q13 · D4 Debugging]
-
-.stem[After a refactor of the history-building code, 15% of agent requests fail with `invalid_request_error: tool_result block references unknown tool_use_id`. The team has rewritten the tool descriptions twice. What should they do next?]
-
-.options[
-- **A.** Rewrite the tool descriptions a third time with clearer exclusion conditions.
-- **B.** Switch to a more capable model that tracks tool IDs better.
-- **C.** Inspect failing request traces and fix the code so each `tool_result` echoes the exact `tool_use_id` in the next user turn.
-- **D.** Wrap the call in a retry loop with exponential backoff.
-]
-
----
-
-class: answer
-
-.q-label[Q13 · Answer]
-
-.correct[C · It's an integration bug: read the trace, fix the code]
-
-| Option | Pattern | Why it fails |
-|---|---|---|
-| A | Wrong layer | A 400 validation error is not a prompt problem |
-| B | Swap the model | The API rejects the request before the model runs |
-| D | Wrong recovery | Retrying a malformed request fails identically |
+Same choice as D8 Capability Mechanism Selection, one level down: D8 asks where a capability lives for any Claude app; D3 asks how to package a team workflow inside Claude Code.
 
 ---
 
@@ -1589,23 +1809,55 @@ class: title, divider
 
 ---
 
-class: dense
+class: xdense
 
-# Readiness map: rate yourself 0–2
+.eyebrow-label[Readiness map 1 of 2 · Segments 2–3 · 59% of the exam]
 
-| Domain | Weight | You're ready when you can… |
+# Rate yourself 0–2 on each skill
+
+| # | Skill | You're ready when you can… |
 |---|---|---|
-| D2 Applications | 33.1% | Pick sync/stream/async/batch; place cache breakpoints; read any `stop_reason` |
-| D5 Models | 16.8% | Justify a tier + effort with an eval; explain tokens, sampling, thinking |
-| D1 Agents | 14.7% | Say workflow vs agent; choose manual loop / SDK / Managed Agents |
-| D6 Prompt + context | 11.0% | Map a failure to its missing piece; name four context levers |
-| D8 Tools + MCP | 10.6% | Write a tool description; choose built-in / custom / Skill / MCP |
-| D7 Security | 8.1% | Isolate untrusted input; layer guardrails; keep keys server-side |
-| D3 Claude Code | 3.1% | Put a setting at the right layer; run headless |
-| D4 Debugging | 2.6% | Tell a 400 from a 429 from a model mistake |
+| D2 | Messages API Mechanics | Read any `stop_reason`; pick sync, stream or batch; send images and documents |
+| D2 | Application Boundary and Surface Behavior | Say how each surface reads instructions; keep untrusted data out of them |
+| D2 | Configuration and SDLC Integration | Pin a model, version prompts with evals, place config per environment and in CI |
+| D2 | Integration Resilience | Map 429, 529, 400, timeout to an action; end a stream on `message_stop`; ingest files |
+| D5 | Generation Mechanics and Model Options | Explain tokens, windows, non-determinism; set adaptive thinking and effort |
+| D5 | Model Tier Selection and Release Planning | Justify a tier with an eval; rerun it before a model upgrade |
+| D5 | Cost Diagnosis and Optimization | Find the dominant cost; place single, layered, rolling breakpoints; quantify |
+| D1 | Architecture and Runtime Selection | Choose workflow or agent; choose Agent SDK or Managed Agents |
+| D1 | Agent SDK Construction and Hooks | Write the loop or an SDK agent; turn required steps into hooks |
+| D1 | Agent Pattern Diagnosis | Read a trace; name the missing pattern |
+| D8 | Tool Design and Response Shaping | Write a description with format + example; shape results; gate risky calls |
+| D8 | MCP Server Development and Integration | Expose tools, resources, prompts; pick stdio or HTTP; set up auth |
+| D8 | Capability Mechanism Selection | Choose built-in tool, custom tool, Skill or MCP, and say why |
 
 ???
-Any domain at 0 with weight over 10% is your first study block.
+Score each skill 0 (can't do it), 1 (could with docs), 2 (could in an exam). v1.1 gives weights per domain only, so a 0 anywhere in a 15–20% domain is your first study block.
+
+---
+
+class: xdense
+
+.eyebrow-label[Readiness map 2 of 2 · Segment 4 · 41% of the exam]
+
+# Rate yourself 0–2 on each skill
+
+| # | Skill | You're ready when you can… |
+|---|---|---|
+| D6 | Context Management for Long-Running Sessions | Pick compaction, pruning, a subagent or a fresh session |
+| D6 | Prompt Revision | Turn a failing eval case into one structural prompt fix |
+| D6 | Structured Output and Defensive Parsing | Enforce a schema; still check `stop_reason` and values |
+| D6 | Grounding and Source Citation | Cite sources, return "not found"; choose full context or retrieval |
+| D4 | Evaluation Design | Build a golden set and regression run; calibrate an LLM judge on human labels |
+| D4 | Failure-Mode Diagnosis | Name the failure mode; tell integration from model; fix the cause |
+| D7 | Prompt Injection and Jailbreak Defense | Isolate untrusted content; layer mitigations |
+| D7 | Deterministic Guardrails and Least Privilege | Block destructive actions with hooks and permissions |
+| D7 | API Key and Credential Handling | Proxy server-side; scope keys to a workspace; rotate |
+| D3 | Claude Code Operation | Put a setting at the right layer; run headless; pick a mode |
+| D3 | Claude Code Customization and Extension | Choose Rules file, Skill, hook, subagent, command or plugin |
+
+???
+D4 and D3 were under 6% together in v1.0. People who studied for v1.0 often score 0 here. Exercise 05 in the repo builds a golden set and calibrates an LLM judge.
 
 ---
 
@@ -1615,38 +1867,43 @@ class: dense
 
 | Days | Focus | Material |
 |---|---|---|
-| 1–2 | Blueprint + fundamentals | Exam guide · prep lesson 1 · Q1–Q4 |
-| 3–5 | API mechanics, caching, batches, streaming | Prep lesson 2 · docs · exercises 01–02 |
-| 6–7 | Models, effort, cost | Model docs · pricing · Q3–Q4 again |
-| 8–9 | Agents, tools, MCP | Prep lessons 2–3 · exercises 03–04 |
-| 10–11 | Prompting, context, security | Prep lesson 4 · Q9–Q13 |
-| 12 | Claude Code, debugging | Prep lesson 3 · settings docs |
-| 13 | Full timed practice | All repo questions, 2 min 15 s each |
+| 1 | Blueprint + v1.1 samples | Exam guide v1.1 · this deck · the three official samples |
+| 2–4 | D2 API, streaming, errors, files, config (20%) | Prep lesson 2 · API docs · Q1 · exercises 01–02 |
+| 5–6 | D5 models, effort, caching, cost (12%) | Model + pricing docs · Q2–Q4 |
+| 7–8 | D1 agents + D8 tools, MCP (27%) | Prep lessons 2–3 · Q5–Q8 · exercises 03–04 |
+| 9–10 | D6 prompting, context, grounding (15%) | Prep lesson 2 · citations docs · Q9–Q10 |
+| 11 | D4 evals + failure modes (10%) | Prep lesson 4 · exercise 05 · Q13 |
+| 12 | D7 security + D3 Claude Code (16%) | Prep lessons 3–4 · Claude Code docs · Q11–Q12 |
+| 13 | Full timed practice | All repo questions, 1 min 43 s each |
 | 14 | Review misses only | cheatsheet.md · community question banks |
 
-**Build one small app end to end:** API + one tool + caching + an eval + basic guardrails. The guide asks for it.
+**Build one agent or workflow end to end** (Agent SDK or your own harness): custom tools or an MCP server, structured outputs, prompt caching, an eval on a golden set, deterministic guardrails. v1.1 asks for it.
 
 ???
-The official prep path is about 13 hours across five lessons. It spends only ~7% of its time on D5, which is 16.8% of the exam, so add model and cost study on top.
+The official prep path is about 13 hours across five lessons. It spends only ~7% of its time on D5 fundamentals, which is 12% of v1.1, so add model and cost study on top. Evaluation is 10% of v1.1: build the golden set and judge yourself (exercise 05).
+
+v1.1's practice list: diagnose failures from traces and error output, calibrate an LLM-as-judge against human labels, place cache breakpoints, revise a failing prompt, ground answers in supplied documents, pick the capability mechanism.
 
 ---
 
 class: dense
 
-# Official prep path → blueprint
+# Official prep path → v1.1 blueprint
 
 | Prep lesson | Time | Domains it feeds |
 |---|---|---|
-| 1 · MSO Foundations | 57 min | D5 fundamentals |
-| 2 · Prompting, Agents & Tool Use | 209 min | D2, D6, D1, D8 |
-| 3 · Claude Code, MCP & Integration | 142 min | D3, D8, D2 config |
+| 1 · MSO Foundations | 57 min | D5 generation mechanics |
+| 2 · Prompting, Agents & Tool Use | 209 min | D6, D1, D8, D2 API mechanics |
+| 3 · Claude Code, MCP & Integration | 142 min | D3, D8 MCP, D2 configuration |
 | 4 · Production Engineering, Evals & Security | 211 min | D4, D7, D5 cost |
-| 5 · Accelerators & IP Contribution | 155 min | D2 life cycle, D8 packaging |
+| 5 · Accelerators & IP Contribution | 155 min | D3 extension packaging, D2 SDLC |
 
-.source-line[anthropic-partners.skilljar.com/path/claude-certified-developer-foundations]
+.source-line[anthropic-partners.skilljar.com/path/claude-certified-developer-foundations · lesson list as checked in October 2026]
 
 ???
-Lessons 1–4 carry almost all the exam weight. Lesson 5 is useful for partner delivery work but lighter on the blueprint.
+Lessons 2 and 4 carry the most v1.1 weight. Lesson 4 alone feeds D4, D7 and the cost half of D5. Lesson 5 now matters more because D3 Customization and Extension asks you to package a workflow for distribution.
+
+The lesson list predates v1.1. Check the path for new lessons before you plan around it.
 
 ---
 
@@ -1657,7 +1914,7 @@ Lessons 1–4 carry almost all the exam weight. Lesson 5 is useful for partner d
 <li><span class="num">1</span><div class="body"><strong>Register with a Partner Network email.</strong><span>Partner Academy → Register → Pearson opens signed in: schedule and pay there.</span></div></li>
 <li><span class="num">2</span><div class="body"><strong>Online or test center.</strong><span>Government ID, clean desk, webcam for OnVUE. Closed book.</span></div></li>
 <li><span class="num">3</span><div class="body"><strong>Cancel or reschedule: 48 h before a test center, 1 h before OnVUE.</strong><span>Retakes after 14, 30, then 90 days.</span></div></li>
-<li><span class="num">4</span><div class="body"><strong>~2 min 15 s per item.</strong><span>Read the last line first, underline the constraint, strike the distractor patterns, flag and move on.</span></div></li>
+<li><span class="num">4</span><div class="body"><strong>~1 min 43 s per item, 70 items.</strong><span>Ten are unscored and unmarked: answer every one. Read the last line first, underline the constraint, strike the distractor patterns, flag and move on.</span></div></li>
 </ol>
 ]
 
@@ -1669,15 +1926,18 @@ Lessons 1–4 carry almost all the exam weight. Lesson 5 is useful for partner d
 
 .takeaways.tight[
 <ol>
-<li><span class="num">1</span><div class="body"><strong>Read stop_reason before content.</strong><span>Truncation, refusal, tool_use, window full.</span></div></li>
-<li><span class="num">2</span><div class="body"><strong>User waiting? Realtime. Bulk that can wait? Batch.</strong><span>50% off, up to 24 h.</span></div></li>
-<li><span class="num">3</span><div class="body"><strong>Stable prefix first, then cache.</strong><span>Volatile bytes after the last breakpoint.</span></div></li>
-<li><span class="num">4</span><div class="body"><strong>Evals move you between tiers.</strong><span>Start Sonnet; tune effort per route.</span></div></li>
-<li><span class="num">5</span><div class="body"><strong>Claude asks, your code runs.</strong><span>Pair every tool_use; return errors with is_error.</span></div></li>
-<li><span class="num">6</span><div class="body"><strong>Reusable connection → MCP. Procedure → Skill.</strong><span>Must-happen rule → hook.</span></div></li>
-<li><span class="num">7</span><div class="body"><strong>Prompts ask; code enforces.</strong><span>Isolate untrusted input, least privilege, keys server-side.</span></div></li>
+<li><span class="num">1</span><div class="body"><strong>Read stop_reason before content.</strong><span>Streaming: message_stop ends it; the stop reason is in message_delta.</span></div></li>
+<li><span class="num">2</span><div class="body"><strong>Classify the error before you retry.</strong><span>429 back off · 529 retry or fall back · 400 fix the code · never retry a deterministic stop.</span></div></li>
+<li><span class="num">3</span><div class="body"><strong>Layer cache breakpoints by change cadence. Batch what can wait.</strong><span>Volatile bytes after the last breakpoint; 50% off for batch.</span></div></li>
+<li><span class="num">4</span><div class="body"><strong>Evals gate every change.</strong><span>Golden set + regression run; calibrate any LLM judge on human labels.</span></div></li>
+<li><span class="num">5</span><div class="body"><strong>Claude asks, your code runs.</strong><span>Description says format + example; return structured errors with is_error.</span></div></li>
+<li><span class="num">6</span><div class="body"><strong>Reusable connection → MCP. Procedure → Skill. Must-happen → hook.</strong><span>Path conventions → Rules file. Ship it to another team → plugin.</span></div></li>
+<li><span class="num">7</span><div class="body"><strong>Prompts ask; code enforces.</strong><span>Isolate untrusted input, least privilege, keys server-side and workspace-scoped.</span></div></li>
 </ol>
 ]
+
+???
+v1.1 changed three of these. Item 2 is new (Integration Resilience). Item 4 replaced "evals move you between tiers": evaluation is now 10% of the exam. Item 6 adds the Claude Code extension choice (D3 is 8%).
 
 ---
 
@@ -1687,7 +1947,7 @@ class: title
 
 # Thank you. Questions?
 
-- [Official CCDV-F Exam Guide v1.0 (PDF)](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf)
+- [Official CCDV-F Exam Guide v1.1 (PDF)](https://cc.sj-cdn.net/instructor/6nizmqk8tpzpfjvt6qmmav7rh/public/1794946771/Claude_Certified_Developer_-_Foundations_Exam_Guide_Updated_Dec_7.pdf) · from 7 Dec 2026 · [v1.0](https://everpath-course-content.s3-accelerate.amazonaws.com/instructor%2F6nizmqk8tpzpfjvt6qmmav7rh%2Fpublic%2F1783542875%2FClaude+Certified+Developer+%E2%80%93+Foundations+Exam+Guide.pdf) before
 - [Official prep path](https://anthropic-partners.skilljar.com/path/claude-certified-developer-foundations) · 5 lessons, ~13 h
 - [Claude API docs](https://platform.claude.com/docs) · [Claude Code docs](https://code.claude.com/docs) · [MCP docs](https://modelcontextprotocol.io)
 - [Course repo](https://github.com/EnkrateiaLucca/claude-dev-cert-prep) · questions, cheat sheet, exercises
